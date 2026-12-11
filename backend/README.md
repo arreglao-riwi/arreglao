@@ -56,7 +56,11 @@ Variables actuales:
 - `NODE_ENV`: entorno de ejecución.
 - `PORT`: puerto HTTP; actualmente `3000`.
 
-La integración con el pooler de Supabase aún no está activa porque no se dispone de sus credenciales ni URL. Cuando estén disponibles se configurarán `DATABASE_URL` y, para migraciones directas si se usan, `DIRECT_URL`.
+Prisma usa `DATABASE_URL` para las conexiones de la API y `DIRECT_URL` para comandos CLI y migraciones. No se ejecutan migraciones automáticamente al iniciar el backend.
+
+### Verificar conexión a PostgreSQL
+
+Configura las URLs reales en `.env` y no las compartas ni las subas al repositorio. Ejecuta `npm run db:check` desde `backend/`: genera Prisma Client y ejecuta únicamente `SELECT 1`. El comando no crea tablas ni modifica registros.
 
 ## Instalación y ejecución
 

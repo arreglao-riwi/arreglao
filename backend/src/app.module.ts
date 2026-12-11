@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './modules/health/health.module.js';
 import { environmentSchema } from './shared/config/environment.schema.js';
+import { PrismaModule } from './shared/infrastructure/database/prisma/prisma.module.js';
 
 @Module({
   imports: [
@@ -9,6 +10,7 @@ import { environmentSchema } from './shared/config/environment.schema.js';
       isGlobal: true,
       validate: (config) => environmentSchema.parse(config),
     }),
+    PrismaModule,
     HealthModule,
   ],
 })
