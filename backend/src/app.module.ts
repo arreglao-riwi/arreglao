@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './modules/health/health.module.js';
@@ -8,6 +9,10 @@ import { PrismaModule } from './shared/infrastructure/database/prisma/prisma.mod
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: [
+        resolve(process.cwd(), '.env'),
+        resolve(process.cwd(), 'backend/.env'),
+      ],
       validate: (config) => environmentSchema.parse(config),
     }),
     PrismaModule,

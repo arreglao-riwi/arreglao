@@ -13,7 +13,9 @@ describe('Health (e2e)', () => {
       imports: [AppModule],
     })
       .overrideProvider(PrismaService)
-      .useValue({})
+      .useValue({
+        $queryRaw: async () => [{ '?column?': 1 }],
+      })
       .compile();
 
     app = moduleFixture.createNestApplication();
@@ -33,6 +35,19 @@ describe('Health (e2e)', () => {
         status: 'ok',
         checks: {
           process: 'ok',
+        },
+      });
+  });
+
+  it('/api/v1/health/ready (GET)', () => {
+    return request(app.getHttpServer())
+      .get('/api/v1/health/ready')
+      .expect(200)
+      .expect({
+        status: 'ok',
+        checks: {
+          process: 'ok',
+          database: 'ok',
         },
       });
   });
