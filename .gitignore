@@ -1,0 +1,3 @@
+# Environment files may contain secrets; keep example templates versioned.
+.env*
+!.env.example
