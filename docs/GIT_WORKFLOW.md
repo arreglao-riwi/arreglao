@@ -89,7 +89,7 @@ git push -u origin feat/area-nombre-tarea
 
 5. **Abrir el Pull Request (PR) en GitHub:**
    * **Base:** `develop` ← **Compare:** `feat/area-nombre-tarea`
-   * **Título:** `[US-XX] Descripción corta de lo que se entrega`
+   * **Título:** `tipo(area): descripcion del ultimo commit hecho`
    * **Descripción:** Explicar brevemente qué se hizo, cómo probarlo y adjuntar captura si es interfaz o endpoint.
    * **Reviewer:** Asignar al par técnico de tu área o al Scrum Master.
 
