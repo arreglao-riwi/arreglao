@@ -1,0 +1,18 @@
+{
+  "reviews": [
+    {
+      "rating": 5,
+      "comment": "Llegó puntual y dejó todo limpio."
+    },
+    {
+      "rating": 4,
+      "comment": "Buen trabajo, aunque tardó un poco en responder."
+    },
+    {
+      "rating": 5,
+      "comment": "Muy amable y explicó bien el problema."
+    }
+  ],
+  "technician_name": "Carlos",
+  "locale": "es-CO"
+}

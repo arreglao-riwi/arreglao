@@ -1,0 +1,14 @@
+{
+  "currency": "COP",
+  "min": 140000,
+  "max": 220000,
+  "rationale": "El rango se apoya en tres trabajos previos de plomería en la zona y en una urgencia media; la fuga bajo el lavamanos suele requerir mano de obra y materiales menores.",
+  "confidence": 0.74,
+  "factors": [
+    "historical_prices",
+    "zone",
+    "urgency",
+    "complexity"
+  ],
+  "disclaimer": "Rango estimado, no es una cotización final."
+}
