@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arreglao.dev/schemas/review_summary.schema.json",
+  "title": "ReviewSummary",
+  "description": "Output contract for the technician review summary feature.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "sentiment",
+    "pros",
+    "cons",
+    "red_flags",
+    "confidence"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600
+    },
+    "sentiment": {
+      "type": "string",
+      "enum": ["positive", "neutral", "negative", "mixed"]
+    },
+    "pros": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      }
+    },
+    "cons": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      }
+    },
+    "red_flags": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "maxLength": 160
+      }
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  }
+}
