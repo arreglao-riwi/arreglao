@@ -1,0 +1,14 @@
+{
+  "summary": "El técnico tiene comentarios positivos por puntualidad, limpieza y trato. La única objeción es la demora en responder mensajes.",
+  "sentiment": "positive",
+  "pros": [
+    "puntualidad",
+    "limpieza",
+    "trato cordial"
+  ],
+  "cons": [
+    "demora en responder"
+  ],
+  "red_flags": [],
+  "confidence": 0.84
+}

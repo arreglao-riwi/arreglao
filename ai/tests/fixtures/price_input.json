@@ -1,0 +1,24 @@
+{
+  "category": "plumbing",
+  "description": "Fuga de agua debajo del lavamanos",
+  "zone": "Alto Prado",
+  "urgency": "medium",
+  "historical_prices": [
+    {
+      "amount": 120000,
+      "currency": "COP",
+      "source": "job_2026_04"
+    },
+    {
+      "amount": 180000,
+      "currency": "COP",
+      "source": "job_2026_07"
+    },
+    {
+      "amount": 150000,
+      "currency": "COP",
+      "source": "job_2026_09"
+    }
+  ],
+  "locale": "es-CO"
+}

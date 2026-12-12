@@ -1,0 +1,14 @@
+{
+  "category": "air_conditioning",
+  "subcategory": "cooling_and_leak",
+  "severity": "medium",
+  "summary": "La unidad de aire acondicionado no enfría y presenta una fuga de agua; requiere revisión técnica.",
+  "safety_risk": false,
+  "requires_visit": true,
+  "confidence": 0.86,
+  "evidence": [
+    "no enfría",
+    "gotea agua",
+    "agua acumulada"
+  ]
+}
