@@ -1,3 +1,5 @@
+# Dependencias de las herramientas del monorepo (husky, commitlint)
+node_modules/
 # Environment files may contain secrets; keep example templates versioned.
 .env*
 !.env.example
