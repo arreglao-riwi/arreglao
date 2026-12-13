@@ -46,7 +46,7 @@ CREATE TABLE technician_profiles (
     avatar_url TEXT, -- URL pública en Supabase Storage ('technician-portfolios')
     verification_level VARCHAR(20) NOT NULL DEFAULT 'UNVERIFIED', -- 'UNVERIFIED', 'BASIC', 'VERIFIED'
     subscription_plan VARCHAR(20) NOT NULL DEFAULT 'FREE', -- 'FREE' (3 cotiz/mes), 'PRO' (ilimitadas)
-    strikes_count INT NOT NULL DEFAULT 0 CHECK (strikes_count <= 3), -- Regla de negocio: 3 faltas = suspensión
+    strikes_count INT NOT NULL DEFAULT 0 CHECK (strikes_count between 0 and 3), -- Regla de negocio: 3 faltas = suspensión
     is_suspended BOOLEAN NOT NULL DEFAULT FALSE,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -125,3 +125,26 @@ CREATE TABLE historical_pricing (
     final_price NUMERIC(10, 2) NOT NULL,
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ============================================================================
+-- DATOS SEMILLA (SEEDS) INICIALES
+-- ============================================================================
+
+INSERT INTO roles (name) VALUES
+    ('CLIENT'),
+    ('TECHNICIAN'),
+    ('ADMIN')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO categories (name, description) VALUES
+    ('Aire Acondicionado', 'Mantenimiento, recarga de gas e instalación de minisplits'),
+    ('Plomería', 'Fugas, tuberías, grifería y destapes'),
+    ('Electricidad', 'Cortocircuitos, cableado, brekers e iluminación')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO zones (city, sector_name) VALUES
+    ('Barranquilla', 'Norte - Centro Histórico'),
+    ('Barranquilla', 'Riomar / Alto Prado'),
+    ('Barranquilla', 'Suroriente / Suroccidente'),
+    ('Soledad', 'Soledad Metropolitana'),
+    ('Puerto Colombia', 'Corredor Universitario / Pradomar');
