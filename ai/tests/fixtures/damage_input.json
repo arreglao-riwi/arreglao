@@ -1,0 +1,8 @@
+{
+  "description": "El aire acondicionado no enfría y gotea agua por el frente",
+  "image_observations": [
+    "agua acumulada bajo la unidad interior"
+  ],
+  "category_hint": "aire",
+  "locale": "es-CO"
+}

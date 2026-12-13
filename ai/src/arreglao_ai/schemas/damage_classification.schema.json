@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arreglao.dev/schemas/damage_classification.schema.json",
+  "title": "DamageClassification",
+  "description": "Output contract for the damage classification feature.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "category",
+    "subcategory",
+    "severity",
+    "summary",
+    "safety_risk",
+    "requires_visit",
+    "confidence"
+  ],
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "air_conditioning",
+        "plumbing",
+        "electrical",
+        "appliance",
+        "structural",
+        "gas",
+        "other"
+      ]
+    },
+    "subcategory": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 400
+    },
+    "safety_risk": {
+      "type": "boolean"
+    },
+    "requires_visit": {
+      "type": "boolean"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "maxLength": 200
+      }
+    }
+  }
+}

@@ -98,7 +98,7 @@ git push -u origin feat/area-nombre-tarea
 
 ## 5. Reglas de Revisión y Cierre
 
-* **Ningún PR se auto-aprueba:** Al menos un compañero debe revisar que el código no rompa la estructura y cumpla los criterios de aceptación.
+* **Ningún PR se auto-aprueba:** Al menos dos compañeros deben revisar que el código no rompa la estructura y cumpla los criterios de aceptación.
 * **Cero credenciales en el repo:** Prohibido subir archivos `.env`, llaves de API o contraseñas. Usar siempre `.env.example`.
 * **Congelamiento pre-sustentación:** Por regla de RIWI, ningún commit o merge podrá realizarse dentro de las **2 horas previas** al inicio de las sustentaciones.
 

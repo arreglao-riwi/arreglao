@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arreglao.dev/schemas/price_estimate.schema.json",
+  "title": "PriceEstimate",
+  "description": "Output contract for the price estimate feature. The range is an estimate, not a quote. Cross-field rule min <= max is enforced by the application validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "currency",
+    "min",
+    "max",
+    "rationale",
+    "confidence",
+    "factors",
+    "disclaimer"
+  ],
+  "properties": {
+    "currency": {
+      "type": "string",
+      "const": "COP"
+    },
+    "min": {
+      "type": "number",
+      "minimum": 0
+    },
+    "max": {
+      "type": "number",
+      "minimum": 0
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "factors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "maxLength": 120
+      }
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200
+    }
+  }
+}
