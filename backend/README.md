@@ -30,10 +30,10 @@ Edit `backend/.env` and replace all example values:
 
 - `NODE_ENV`: `development`, `test`, or `production`; defaults to `development`.
 - `PORT`: HTTP port; defaults to `3000`.
-- `DATABASE_URL`: Supabase Transaction Pooler URL used by the API.
+- `DATABASE_URL`: required outside tests; Supabase Transaction Pooler URL used by the API.
 - `DIRECT_URL`: Direct PostgreSQL connection URL for Prisma commands and migrations.
 - `JWT_SECRET`: required outside tests; random secret of at least 32 characters used to sign and verify tokens.
-- `FRONTEND_ORIGIN`: allowed browser origin for credentialed CORS; defaults to `http://localhost:5173`.
+- `FRONTEND_ORIGIN`: required outside tests; browser origin for credentialed CORS. Set it to `http://localhost:5173` for local development.
 - `AUTH_COOKIE_SAME_SITE`: cookie policy, `strict`, `lax`, or `none`; defaults to `lax`. `none` requires Secure cookies.
 
 Example format only; never commit real credentials to the repository:

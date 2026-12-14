@@ -6,7 +6,7 @@ export const environmentSchema = z.object({
   DATABASE_URL: z.string().min(1).optional(),
   DIRECT_URL: z.string().min(1).optional(),
   JWT_SECRET: z.string().min(32).optional(),
-  FRONTEND_ORIGIN: z.string().url().default('http://localhost:5173'),
+  FRONTEND_ORIGIN: z.string().url().optional(),
   AUTH_COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('lax'),
 }).superRefine((config, context) => {
   if (config.NODE_ENV !== 'test' && !config.JWT_SECRET) {
@@ -14,6 +14,20 @@ export const environmentSchema = z.object({
       code: 'custom',
       path: ['JWT_SECRET'],
       message: 'JWT_SECRET is required outside the test environment',
+    });
+  }
+  if (config.NODE_ENV !== 'test' && !config.DATABASE_URL) {
+    context.addIssue({
+      code: 'custom',
+      path: ['DATABASE_URL'],
+      message: 'DATABASE_URL is required outside the test environment',
+    });
+  }
+  if (config.NODE_ENV !== 'test' && !config.FRONTEND_ORIGIN) {
+    context.addIssue({
+      code: 'custom',
+      path: ['FRONTEND_ORIGIN'],
+      message: 'FRONTEND_ORIGIN is required outside the test environment',
     });
   }
 });
