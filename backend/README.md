@@ -119,7 +119,7 @@ Dependencies point inward toward the domain. Domain and Application must not imp
 - OpenAPI JSON: `http://localhost:3000/docs-json`
 - Liveness: `GET /api/v1/health/live`
 - Readiness: `GET /api/v1/health/ready`
-- Registration: `POST /api/v1/auth/register` (accepts `CLIENT` or `PROFESSIONAL`; requires `fullName`, `email`, `password`, `phone`, and `city`)
+- Registration: `POST /api/v1/auth/register` (accepts `CLIENT` or `PROFESSIONAL`; requires `fullName`, `email`, `password`, `phone`, and `city`; `address` is optional)
 - Login: `POST /api/v1/auth/login`
 - Authenticated profile: `GET /api/v1/auth/me` (Bearer JWT)
 

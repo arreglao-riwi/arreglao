@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterRequestDto {
   @ApiProperty({ example: 'Alex Morgan', description: 'Full name of the user.' })
@@ -15,6 +15,9 @@ export class RegisterRequestDto {
 
   @ApiProperty({ example: 'Barranquilla', description: 'User city.' })
   city!: string;
+
+  @ApiPropertyOptional({ example: '123 Main Street, Apt 4B', description: 'User street address.' })
+  address?: string;
 
   @ApiProperty({ enum: ['CLIENT', 'PROFESSIONAL'], example: 'CLIENT' })
   role!: 'CLIENT' | 'PROFESSIONAL';

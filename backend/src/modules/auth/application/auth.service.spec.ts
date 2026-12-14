@@ -66,12 +66,14 @@ describe('AuthService', () => {
         password: 'secure-password',
         phone: '3001234567',
         city: 'Barranquilla',
+        address: 'Calle 10 #20-30',
         role: 'PROFESSIONAL',
       }),
     ).resolves.toEqual({ accessToken: 'signed.jwt.token', tokenType: 'Bearer' });
 
     const savedData = userCreate.mock.calls[0][0].data;
     expect(savedData.email).toBe('ana@example.com');
+    expect(savedData.address).toBe('Calle 10 #20-30');
     expect(savedData.passwordHash).not.toBe('secure-password');
     await expect(compare('secure-password', savedData.passwordHash)).resolves.toBe(true);
     expect(signAsync).toHaveBeenCalledWith(

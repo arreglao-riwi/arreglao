@@ -31,6 +31,7 @@ const registerSchema = z
     password: passwordSchema,
     phone: z.string().trim().min(1).max(20),
     city: z.string().trim().min(1).max(50),
+    address: z.string().trim().min(1).max(200).optional(),
     role: z.enum([UserRole.CLIENT, UserRole.PROFESSIONAL], {
       error: 'Role must be either CLIENT or PROFESSIONAL.',
     }),
@@ -69,6 +70,7 @@ export class AuthService {
           email: data.email,
           phone: data.phone,
           city: data.city,
+          address: data.address,
           passwordHash,
         },
         select: { id: true, role: { select: { name: true } } },
