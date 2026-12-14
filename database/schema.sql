@@ -5,7 +5,7 @@
 -- 1. Catálogo de Roles (3FN)
 CREATE TABLE roles (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(20) UNIQUE NOT NULL -- 'CLIENT', 'TECHNICIAN', 'ADMIN'
+    name VARCHAR(20) UNIQUE NOT NULL -- 'CLIENT', 'PROFESSIONAL', 'ADMIN'
 );
 
 -- 2. Usuarios Base (con ciudad y dirección principal)
@@ -38,12 +38,12 @@ CREATE TABLE categories (
 );
 
 -- 5. Perfil Extendido del Técnico (1 a 1 con users)
-CREATE TABLE technician_profiles (
+CREATE TABLE professional_profiles (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     zone_id INT NOT NULL REFERENCES zones(id),
     base_address VARCHAR(200), -- Dirección o punto de partida del técnico
     bio TEXT,
-    avatar_url TEXT, -- URL pública en Supabase Storage ('technician-portfolios')
+    avatar_url TEXT, -- URL pública en Supabase Storage ('professional-portfolios')
     verification_level VARCHAR(20) NOT NULL DEFAULT 'UNVERIFIED', -- 'UNVERIFIED', 'BASIC', 'VERIFIED'
     subscription_plan VARCHAR(20) NOT NULL DEFAULT 'FREE', -- 'FREE' (3 cotiz/mes), 'PRO' (ilimitadas)
     strikes_count INT NOT NULL DEFAULT 0 CHECK (strikes_count between 0 and 3), -- Regla de negocio: 3 faltas = suspensión
@@ -52,16 +52,16 @@ CREATE TABLE technician_profiles (
 );
 
 -- 6. Tabla Pivote: Especialidades del Técnico (Muchos a Muchos)
-CREATE TABLE technician_categories (
-    technician_id UUID REFERENCES technician_profiles(user_id) ON DELETE CASCADE,
+CREATE TABLE professional_categories (
+    professional_id UUID REFERENCES professional_profiles(user_id) ON DELETE CASCADE,
     category_id INT REFERENCES categories(id) ON DELETE CASCADE,
-    PRIMARY KEY (technician_id, category_id)
+    PRIMARY KEY (professional_id, category_id)
 );
 
 -- 7. Portafolio de Trabajos del Técnico (URLs en Supabase Storage)
-CREATE TABLE technician_portfolio_photos (
+CREATE TABLE professional_portfolio_photos (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    technician_id UUID NOT NULL REFERENCES technician_profiles(user_id) ON DELETE CASCADE,
+    professional_id UUID NOT NULL REFERENCES professional_profiles(user_id) ON DELETE CASCADE,
     image_url TEXT NOT NULL,
     caption VARCHAR(150),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -86,14 +86,14 @@ CREATE TABLE service_requests (
 CREATE TABLE quotes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     request_id UUID NOT NULL REFERENCES service_requests(id) ON DELETE CASCADE,
-    technician_id UUID NOT NULL REFERENCES technician_profiles(user_id),
+    professional_id UUID NOT NULL REFERENCES professional_profiles(user_id),
     proposed_price NUMERIC(10, 2) NOT NULL,
     estimated_hours INT,
     notes TEXT,
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- 'PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED'
     expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '48 hours'),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE (request_id, technician_id) -- Un técnico solo cotiza una vez por solicitud
+    UNIQUE (request_id, professional_id) -- Un técnico solo cotiza una vez por solicitud
 );
 
 -- 10. Trabajos en Ejecución (Paso 04: Asignado -> En curso -> Terminado)
@@ -111,7 +111,7 @@ CREATE TABLE reviews (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     job_id UUID UNIQUE NOT NULL REFERENCES jobs(id),
     client_id UUID NOT NULL REFERENCES users(id),
-    technician_id UUID NOT NULL REFERENCES technician_profiles(user_id),
+    professional_id UUID NOT NULL REFERENCES professional_profiles(user_id),
     rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
     comment TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -132,7 +132,7 @@ CREATE TABLE historical_pricing (
 
 INSERT INTO roles (name) VALUES
     ('CLIENT'),
-    ('TECHNICIAN'),
+    ('PROFESSIONAL'),
     ('ADMIN')
 ON CONFLICT (name) DO NOTHING;
 
