@@ -2,6 +2,107 @@
 
 @theme {
   --color-primary: #ffb02e;
+  --color-primary-hover: #f2a118;
   --color-navy: #13294b;
+  --color-on-navy: #ffffff;
+  --color-tertiary: #0f766e;
   --color-surface: #fafafa;
+  --color-on-surface: #1f2937;
+  --color-surface-card: #ffffff;
+  --color-surface-container: #f3f4f6;
+  --color-ink-muted: #6b7280;
+  --color-outline: #e5e7eb;
+  --color-outline-subtle: #f3f4f6;
+  --color-error: #ba1a1a;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #fafafa;
+  color: #1f2937;
+  font-family: "Inter", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fluent-shadow {
+  box-shadow: 0 2px 12px rgba(19, 41, 75, 0.05);
+}
+
+.fluent-shadow-hover {
+  transition: box-shadow 150ms ease-out;
+}
+
+.fluent-shadow-hover:hover {
+  box-shadow: 0 10px 28px rgba(19, 41, 75, 0.09);
+}
+
+html.dark body {
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+
+html.dark .bg-surface {
+  background-color: #0b1120;
+}
+
+html.dark .bg-surface-card,
+html.dark .bg-white {
+  background-color: #131c31;
+}
+
+html.dark .bg-surface-container {
+  background-color: #1e293b;
+}
+
+html.dark .text-navy {
+  color: #f8fafc;
+}
+
+html.dark .text-on-surface {
+  color: #e2e8f0;
+}
+
+html.dark .text-ink-muted {
+  color: #94a3b8;
+}
+
+html.dark .bg-navy {
+  background-color: #1e3a5f;
+}
+
+html.dark .border-outline,
+html.dark .border-outline-subtle {
+  border-color: #293548;
+}
+
+html.dark .fluent-shadow {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+html.dark .hover\:bg-outline:hover {
+  background-color: #293548;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

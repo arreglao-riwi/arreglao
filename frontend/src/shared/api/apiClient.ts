@@ -60,10 +60,15 @@ export const apiClient = {
     return request<T>(path, { ...options, method: "GET" });
   },
 
-  post<T>(path: string, body: unknown) {
+  post<T>(
+    path: string,
+    body: unknown,
+    options: Omit<RequestInit, "method" | "body"> = {},
+  ) {
     const isFormData = body instanceof FormData;
 
     return request<T>(path, {
+      ...options,
       method: "POST",
       body: isFormData ? body : JSON.stringify(body),
     });
