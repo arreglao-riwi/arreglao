@@ -32,6 +32,7 @@ Edita `backend/.env` y reemplaza todos los valores de ejemplo:
 - `PORT`: puerto HTTP; predeterminado `3000`.
 - `DATABASE_URL`: URL del Transaction Pooler de Supabase para la API.
 - `DIRECT_URL`: URL de conexión directa de PostgreSQL para comandos de Prisma y migraciones.
+- `JWT_SECRET`: secreto aleatorio de al menos 32 caracteres para firmar y verificar tokens.
 
 Ejemplo de forma, nunca uses credenciales reales en el repositorio:
 
@@ -40,6 +41,7 @@ NODE_ENV=development
 PORT=3000
 DATABASE_URL="postgresql://USUARIO:PASSWORD@HOST_POOLER:6543/postgres?pgbouncer=true&connection_limit=1"
 DIRECT_URL="postgresql://USUARIO:PASSWORD@HOST_DIRECTO:5432/postgres"
+JWT_SECRET="reemplaza-por-un-secreto-aleatorio-de-al-menos-32-caracteres"
 ```
 
 No confirmes `.env`. La plantilla `.env.example` sí puede versionarse y debe conservar valores ficticios.
@@ -113,6 +115,11 @@ Las dependencias apuntan hacia el dominio. Domain y Application no deben importa
 - OpenAPI JSON: `http://localhost:3000/docs-json`
 - Salud: `GET /api/v1/health/live`
 - Disponibilidad: `GET /api/v1/health/ready`
+- Registro: `POST /api/v1/auth/register` (acepta `CLIENT` o `PROFESSIONAL`; exige `fullName`, `email`, `password`, `phone` y `city`)
+- Inicio de sesión: `POST /api/v1/auth/login`
+- Perfil autenticado: `GET /api/v1/auth/me` (Bearer JWT)
+
+Los JWT tienen una vigencia de 15 minutos e incluyen `user_id` y `role`. Las rutas pueden protegerse con `JwtAuthGuard` y `RolesGuard`, usando el decorador `@Roles(...)`. El registro público rechaza `ADMIN`; ese rol debe asignarse por un flujo administrativo controlado.
 
 ### Contrato de salud
 

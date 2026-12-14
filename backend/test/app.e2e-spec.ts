@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
@@ -50,5 +51,23 @@ describe('Health (e2e)', () => {
           database: 'ok',
         },
       });
+  });
+
+  it('documents auth request bodies, response examples, and Bearer security', () => {
+    const document = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().addBearerAuth().build(),
+    );
+    const register = document.paths['/api/v1/auth/register']?.post;
+    const login = document.paths['/api/v1/auth/login']?.post;
+    const me = document.paths['/api/v1/auth/me']?.get;
+
+    expect(register?.requestBody).toBeDefined();
+    expect(login?.requestBody).toBeDefined();
+    expect(JSON.stringify(document.components?.schemas?.RegisterRequestDto)).toContain('PROFESSIONAL');
+    expect(JSON.stringify(register?.responses?.['201'])).toContain('accessToken');
+    expect(JSON.stringify(login?.responses?.['200'])).toContain('accessToken');
+    expect(JSON.stringify(me?.responses?.['200'])).toContain('user_id');
+    expect(me?.security).toEqual([{ bearer: [] }]);
   });
 });

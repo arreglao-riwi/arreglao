@@ -8,8 +8,9 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Arreglao API')
-    .setDescription('API REST del proyecto Arreglao')
+    .setDescription('REST API for the Arreglao platform.')
     .setVersion('1.0')
+    .addBearerAuth()
     .build();
 
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
@@ -18,8 +19,8 @@ async function bootstrap() {
   const port = Number(process.env.PORT ?? 3000);
 
   await app.listen(port);
-  console.log(`API disponible en http://localhost:${port}/api/v1`);
-  console.log(`Swagger disponible en http://localhost:${port}/docs`);
+  console.log(`API available at http://localhost:${port}/api/v1`);
+  console.log(`Swagger available at http://localhost:${port}/docs`);
 }
 
 await bootstrap();
