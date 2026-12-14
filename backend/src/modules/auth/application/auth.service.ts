@@ -55,6 +55,7 @@ export class AuthService {
 
   async register(input: unknown) {
     const data = this.parse(registerSchema, input);
+    const secret = this.getJwtSecret();
     const role = await this.prisma.role.findUnique({ where: { name: data.role } });
     if (!role) {
       throw new InternalServerErrorException('The requested role is not configured');
@@ -82,7 +83,7 @@ export class AuthService {
       throw error;
     }
 
-    return this.createSession(user.id, user.role.name);
+    return this.createSession(user.id, user.role.name, secret);
   }
 
   async login(input: unknown) {
@@ -106,13 +107,9 @@ export class AuthService {
     return this.createSession(user.id, user.role.name);
   }
 
-  private async createSession(userId: string, role: string) {
+  private async createSession(userId: string, role: string, secret = this.getJwtSecret()) {
     if (!isUserRole(role)) {
       throw new UnauthorizedException('The account does not have a valid role');
-    }
-    const secret = this.configService.get<string>('JWT_SECRET');
-    if (!secret || secret.length < 32) {
-      throw new InternalServerErrorException('JWT_SECRET must be at least 32 characters long');
     }
 
     const accessToken = await this.jwtService.signAsync(
@@ -120,7 +117,15 @@ export class AuthService {
       { secret, expiresIn: '15m' },
     );
 
-    return { accessToken, tokenType: 'Bearer' };
+    return { accessToken };
+  }
+
+  private getJwtSecret(): string {
+    const secret = this.configService.get<string>('JWT_SECRET');
+    if (!secret || secret.length < 32) {
+      throw new InternalServerErrorException('JWT_SECRET must be at least 32 characters long');
+    }
+    return secret;
   }
 
   private parse<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {

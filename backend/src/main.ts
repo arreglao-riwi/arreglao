@@ -1,16 +1,27 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
+  app.use(cookieParser());
+
+  const config = app.get(ConfigService);
+  app.enableCors({
+    origin: config.getOrThrow<string>('FRONTEND_ORIGIN'),
+    credentials: true,
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+  });
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Arreglao API')
     .setDescription('REST API for the Arreglao platform.')
     .setVersion('1.0')
-    .addBearerAuth()
+    .addCookieAuth('arreglao_access_token', { type: 'apiKey' }, 'arreglao_access_token')
     .build();
 
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);

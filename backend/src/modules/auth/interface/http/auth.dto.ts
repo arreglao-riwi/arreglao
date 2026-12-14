@@ -23,23 +23,25 @@ export class RegisterRequestDto {
   role!: 'CLIENT' | 'PROFESSIONAL';
 }
 
+export class AuthMessageResponseDto {
+  @ApiProperty({ example: 'Registration successful.' })
+  message!: string;
+}
+
+export class CsrfTokenResponseDto {
+  @ApiProperty({
+    example: 'randomNonce.signature',
+    description: 'Send this value in the X-CSRF-Token header for state-changing Auth requests.',
+  })
+  csrfToken!: string;
+}
+
 export class LoginRequestDto {
   @ApiProperty({ example: 'alex.morgan@example.com' })
   email!: string;
 
   @ApiProperty({ example: 'StrongPass123!' })
   password!: string;
-}
-
-export class AuthTokenResponseDto {
-  @ApiProperty({
-    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiYjZmOWRkMmUtYzFhMi00YjEzLTk0MmYtZTM4OGEwNDczNWY3Iiwicm9sZSI6IkNMSUVOVCIsImlhdCI6MTc2NTcwMDAwMCwiZXhwIjoxNzY1NzAwOTAwfQ.signature',
-    description: 'Signed JWT. Its payload contains user_id and role.',
-  })
-  accessToken!: string;
-
-  @ApiProperty({ example: 'Bearer' })
-  tokenType!: string;
 }
 
 export class AuthPrincipalResponseDto {

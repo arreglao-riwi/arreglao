@@ -8,4 +8,5 @@ export type AuthPrincipal = {
 
 export type AuthenticatedRequest = Request & {
   user: AuthPrincipal;
+  cookies?: Record<string, string>;
 };

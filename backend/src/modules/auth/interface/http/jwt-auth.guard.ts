@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { ACCESS_TOKEN_COOKIE } from '../../application/auth-cookie.service.js';
 import { AuthenticatedRequest } from './authenticated-request.js';
 import { isUserRole } from '../../domain/user-role.js';
 
@@ -19,11 +20,10 @@ export class JwtAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const authorization = request.headers.authorization;
-    const [scheme, token] = typeof authorization === 'string' ? authorization.split(' ') : [];
+    const token = request.cookies?.[ACCESS_TOKEN_COOKIE];
 
-    if (scheme !== 'Bearer' || !token) {
-      throw new UnauthorizedException('A Bearer token is required');
+    if (!token) {
+      throw new UnauthorizedException('An authentication cookie is required');
     }
 
     const secret = this.configService.get<string>('JWT_SECRET');

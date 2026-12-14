@@ -53,21 +53,31 @@ describe('Health (e2e)', () => {
       });
   });
 
-  it('documents auth request bodies, response examples, and Bearer security', () => {
+  it('documents auth bodies, CSRF headers, cookie responses, and cookie security', () => {
     const document = SwaggerModule.createDocument(
       app,
-      new DocumentBuilder().addBearerAuth().build(),
+      new DocumentBuilder()
+        .addCookieAuth('arreglao_access_token', { type: 'apiKey' }, 'arreglao_access_token')
+        .build(),
     );
+    const csrf = document.paths['/api/v1/auth/csrf']?.get;
     const register = document.paths['/api/v1/auth/register']?.post;
     const login = document.paths['/api/v1/auth/login']?.post;
     const me = document.paths['/api/v1/auth/me']?.get;
+    const logout = document.paths['/api/v1/auth/logout']?.post;
 
+    expect(csrf?.responses?.['200']).toBeDefined();
     expect(register?.requestBody).toBeDefined();
     expect(login?.requestBody).toBeDefined();
     expect(JSON.stringify(document.components?.schemas?.RegisterRequestDto)).toContain('PROFESSIONAL');
-    expect(JSON.stringify(register?.responses?.['201'])).toContain('accessToken');
-    expect(JSON.stringify(login?.responses?.['200'])).toContain('accessToken');
+    expect(JSON.stringify(register?.responses?.['201'])).toContain('Registration successful');
+    expect(JSON.stringify(register?.responses?.['201'])).toContain('Set-Cookie');
+    expect(JSON.stringify(login?.responses?.['200'])).toContain('Login successful');
+    expect(JSON.stringify(login?.responses?.['200'])).toContain('Set-Cookie');
+    expect(JSON.stringify(register?.parameters)).toContain('X-CSRF-Token');
+    expect(JSON.stringify(login?.parameters)).toContain('X-CSRF-Token');
     expect(JSON.stringify(me?.responses?.['200'])).toContain('user_id');
-    expect(me?.security).toEqual([{ bearer: [] }]);
+    expect(me?.security).toEqual([{ arreglao_access_token: [] }]);
+    expect(logout?.responses?.['204']).toBeDefined();
   });
 });

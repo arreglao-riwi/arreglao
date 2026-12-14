@@ -32,7 +32,9 @@ Edit `backend/.env` and replace all example values:
 - `PORT`: HTTP port; defaults to `3000`.
 - `DATABASE_URL`: Supabase Transaction Pooler URL used by the API.
 - `DIRECT_URL`: Direct PostgreSQL connection URL for Prisma commands and migrations.
-- `JWT_SECRET`: random secret of at least 32 characters used to sign and verify tokens.
+- `JWT_SECRET`: required outside tests; random secret of at least 32 characters used to sign and verify tokens.
+- `FRONTEND_ORIGIN`: allowed browser origin for credentialed CORS; defaults to `http://localhost:5173`.
+- `AUTH_COOKIE_SAME_SITE`: cookie policy, `strict`, `lax`, or `none`; defaults to `lax`. `none` requires Secure cookies.
 
 Example format only; never commit real credentials to the repository:
 
@@ -42,6 +44,8 @@ PORT=3000
 DATABASE_URL="postgresql://USER:PASSWORD@POOLER_HOST:6543/postgres?pgbouncer=true&connection_limit=1"
 DIRECT_URL="postgresql://USER:PASSWORD@DIRECT_HOST:5432/postgres"
 JWT_SECRET="replace-with-a-random-secret-at-least-32-characters"
+FRONTEND_ORIGIN="http://localhost:5173"
+AUTH_COOKIE_SAME_SITE=lax
 ```
 
 Do not commit `.env`. The `.env.example` template may be versioned and must contain placeholder values only.
@@ -121,9 +125,32 @@ Dependencies point inward toward the domain. Domain and Application must not imp
 - Readiness: `GET /api/v1/health/ready`
 - Registration: `POST /api/v1/auth/register` (accepts `CLIENT` or `PROFESSIONAL`; requires `fullName`, `email`, `password`, `phone`, and `city`; `address` is optional)
 - Login: `POST /api/v1/auth/login`
-- Authenticated profile: `GET /api/v1/auth/me` (Bearer JWT)
+- CSRF token: `GET /api/v1/auth/csrf`
+- Authenticated profile: `GET /api/v1/auth/me` (HttpOnly session cookie)
+- Logout: `POST /api/v1/auth/logout` (requires CSRF token)
 
-JWTs expire after 15 minutes and include `user_id` and `role`. Routes can be protected with `JwtAuthGuard` and `RolesGuard`, using the `@Roles(...)` decorator. Public registration rejects `ADMIN`; that role must be assigned through a controlled administrative process.
+Registration and login set a 15-minute `HttpOnly` cookie containing the signed JWT (`user_id` and `role`); the token is not returned in the response body. The browser retains the cookie across page reloads, so reload does not end the session; users must sign in again after the cookie expires or is cleared. Browser clients must send requests with credentials enabled. Before registration, login, or logout, call `GET /api/v1/auth/csrf`, keep the returned CSRF cookie, and send the returned token in the `X-CSRF-Token` header. The CSRF cookie is JavaScript-readable; the session cookie is not. CORS allows the configured `FRONTEND_ORIGIN` with credentials. Use HTTPS in production. For cross-site deployments, set `AUTH_COOKIE_SAME_SITE=none` and serve over HTTPS.
+
+Browser client example:
+
+```ts
+const csrfResponse = await fetch('http://localhost:3000/api/v1/auth/csrf', {
+  credentials: 'include',
+});
+const { csrfToken } = await csrfResponse.json();
+
+await fetch('http://localhost:3000/api/v1/auth/login', {
+  method: 'POST',
+  credentials: 'include',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-CSRF-Token': csrfToken,
+  },
+  body: JSON.stringify({ email: 'alex.morgan@example.com', password: 'StrongPass123!' }),
+});
+```
+
+Routes can be protected with `JwtAuthGuard` and `RolesGuard`, using the `@Roles(...)` decorator. Public registration rejects `ADMIN`; that role must be assigned through a controlled administrative process.
 
 ### Health Response Contract
 
