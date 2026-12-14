@@ -32,7 +32,11 @@ describe('AuthService', () => {
         city: 'Barranquilla',
         role: 'ADMIN',
       }),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    ).rejects.toMatchObject({
+      response: {
+        message: [{ field: 'role', message: 'Role must be either CLIENT or PROFESSIONAL.' }],
+      },
+    });
 
     await expect(
       authService.register({

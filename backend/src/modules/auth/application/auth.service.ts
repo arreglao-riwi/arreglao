@@ -31,7 +31,9 @@ const registerSchema = z
     password: passwordSchema,
     phone: z.string().trim().min(1).max(20),
     city: z.string().trim().min(1).max(50),
-    role: z.enum([UserRole.CLIENT, UserRole.PROFESSIONAL]),
+    role: z.enum([UserRole.CLIENT, UserRole.PROFESSIONAL], {
+      error: 'Role must be either CLIENT or PROFESSIONAL.',
+    }),
   })
   .strict();
 

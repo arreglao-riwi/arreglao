@@ -45,7 +45,13 @@ export class AuthController {
   })
   @ApiBadRequestResponse({
     description: 'Invalid input. ADMIN is not accepted for public registration.',
-    schema: { example: { statusCode: 400, message: [{ field: 'role', message: 'Invalid input' }], error: 'Bad Request' } },
+    schema: {
+      example: {
+        statusCode: 400,
+        message: [{ field: 'role', message: 'Role must be either CLIENT or PROFESSIONAL.' }],
+        error: 'Bad Request',
+      },
+    },
   })
   @ApiConflictResponse({
     description: 'An account with this email already exists.',
