@@ -1,17 +1,17 @@
-# Backend — Arreglao
+# Arreglao Backend
 
-Backend construido con NestJS y TypeScript, organizado para seguir Clean Architecture.
+Backend built with NestJS and TypeScript, organized according to Clean Architecture.
 
-## Requisitos
+## Requirements
 
-- Node.js 22.12 o superior (recomendado Node.js 24 LTS)
+- Node.js 22.12 or later (Node.js 24 LTS recommended)
 - npm
-- Acceso a una base PostgreSQL, por ejemplo Supabase
-- Credenciales PostgreSQL proporcionadas de forma privada
+- Access to a PostgreSQL database, such as Supabase
+- PostgreSQL credentials provided privately
 
-## Inicio rápido
+## Quick Start
 
-Desde la raíz del repositorio:
+From the repository root:
 
 ```bash
 cd backend
@@ -20,33 +20,33 @@ npm install
 npm run start:dev
 ```
 
-No ejecutes el backend desde el repositorio raíz con `npm run start:dev`; ese script existe dentro de `backend/`.
+Do not run the backend from the repository root with `npm run start:dev`; that script is defined inside `backend/`.
 
-La configuración de entorno se carga desde `backend/.env`, aunque el proceso se lance desde la raíz del repositorio con `npm --prefix backend run start:dev`.
+Environment variables are loaded from `backend/.env`, even when the process is started from the repository root with `npm --prefix backend run start:dev`.
 
-## Variables de entorno
+## Environment Variables
 
-Edita `backend/.env` y reemplaza todos los valores de ejemplo:
+Edit `backend/.env` and replace all example values:
 
-- `NODE_ENV`: `development`, `test` o `production`; predeterminado `development`.
-- `PORT`: puerto HTTP; predeterminado `3000`.
-- `DATABASE_URL`: URL del Transaction Pooler de Supabase para la API.
-- `DIRECT_URL`: URL de conexión directa de PostgreSQL para comandos de Prisma y migraciones.
-- `JWT_SECRET`: secreto aleatorio de al menos 32 caracteres para firmar y verificar tokens.
+- `NODE_ENV`: `development`, `test`, or `production`; defaults to `development`.
+- `PORT`: HTTP port; defaults to `3000`.
+- `DATABASE_URL`: Supabase Transaction Pooler URL used by the API.
+- `DIRECT_URL`: Direct PostgreSQL connection URL for Prisma commands and migrations.
+- `JWT_SECRET`: random secret of at least 32 characters used to sign and verify tokens.
 
-Ejemplo de forma, nunca uses credenciales reales en el repositorio:
+Example format only; never commit real credentials to the repository:
 
 ```dotenv
 NODE_ENV=development
 PORT=3000
-DATABASE_URL="postgresql://USUARIO:PASSWORD@HOST_POOLER:6543/postgres?pgbouncer=true&connection_limit=1"
-DIRECT_URL="postgresql://USUARIO:PASSWORD@HOST_DIRECTO:5432/postgres"
-JWT_SECRET="reemplaza-por-un-secreto-aleatorio-de-al-menos-32-caracteres"
+DATABASE_URL="postgresql://USER:PASSWORD@POOLER_HOST:6543/postgres?pgbouncer=true&connection_limit=1"
+DIRECT_URL="postgresql://USER:PASSWORD@DIRECT_HOST:5432/postgres"
+JWT_SECRET="replace-with-a-random-secret-at-least-32-characters"
 ```
 
-No confirmes `.env`. La plantilla `.env.example` sí puede versionarse y debe conservar valores ficticios.
+Do not commit `.env`. The `.env.example` template may be versioned and must contain placeholder values only.
 
-## Instalación y ejecución
+## Installation and Running
 
 ```bash
 cd backend
@@ -54,36 +54,36 @@ npm install
 npm run start:dev
 ```
 
-La primera ejecución genera el cliente de Prisma antes de iniciar Nest.
+The first run generates the Prisma client before starting Nest.
 
-Puedes arrancarlo también desde la raíz:
+You can also start it from the repository root:
 
 ```bash
 npm --prefix backend run start:dev
 ```
 
-Al iniciar correctamente:
+When the server starts successfully:
 
 - API: `http://localhost:3000/api/v1`
 - Swagger: `http://localhost:3000/docs`
 - OpenAPI JSON: `http://localhost:3000/docs-json`
 
-## Verificar la base de datos
+## Database Check
 
-El chequeo ejecuta `prisma generate` y luego `SELECT 1`. No crea tablas, no aplica migraciones y no modifica registros:
+The check runs `prisma generate` followed by `SELECT 1`. It does not create tables, apply migrations, or modify records:
 
 ```bash
 cd backend
 npm run db:check
 ```
 
-Una salida exitosa es:
+Successful output:
 
 ```text
-Conexión Prisma/PostgreSQL verificada con SELECT 1.
+Prisma/PostgreSQL connection verified with SELECT 1.
 ```
 
-## Arquitectura
+## Architecture
 
 ```text
 src/
@@ -93,35 +93,39 @@ src/
 │   ├── config/
 │   └── infrastructure/database/prisma/
 └── modules/
+  ├── auth/
+  │   ├── domain/
+  │   ├── application/
+  │   └── interface/http/
     └── health/
         ├── domain/
         ├── application/use-cases/
         └── interface/http/
 ```
 
-### Reglas de dependencia
+### Dependency Rules
 
-- `Domain`: entidades y reglas de negocio, sin frameworks ni infraestructura.
-- `Application`: casos de uso y contratos de aplicación.
-- `Infrastructure`: Prisma, Supabase y adaptadores externos.
-- `Interface`: controladores HTTP, DTO y Swagger.
+- `Domain`: entities and business rules, without framework or infrastructure dependencies.
+- `Application`: use cases and application contracts.
+- `Infrastructure`: Prisma, Supabase, and external adapters.
+- `Interface`: HTTP controllers, DTOs, and Swagger.
 
-Las dependencias apuntan hacia el dominio. Domain y Application no deben importar Prisma, PostgreSQL ni Supabase.
+Dependencies point inward toward the domain. Domain and Application must not import Prisma, PostgreSQL, or Supabase.
 
 ## API
 
-- Versión global: `/api/v1`
+- Global prefix: `/api/v1`
 - Swagger: `http://localhost:3000/docs`
 - OpenAPI JSON: `http://localhost:3000/docs-json`
-- Salud: `GET /api/v1/health/live`
-- Disponibilidad: `GET /api/v1/health/ready`
-- Registro: `POST /api/v1/auth/register` (acepta `CLIENT` o `PROFESSIONAL`; exige `fullName`, `email`, `password`, `phone` y `city`)
-- Inicio de sesión: `POST /api/v1/auth/login`
-- Perfil autenticado: `GET /api/v1/auth/me` (Bearer JWT)
+- Liveness: `GET /api/v1/health/live`
+- Readiness: `GET /api/v1/health/ready`
+- Registration: `POST /api/v1/auth/register` (accepts `CLIENT` or `PROFESSIONAL`; requires `fullName`, `email`, `password`, `phone`, and `city`)
+- Login: `POST /api/v1/auth/login`
+- Authenticated profile: `GET /api/v1/auth/me` (Bearer JWT)
 
-Los JWT tienen una vigencia de 15 minutos e incluyen `user_id` y `role`. Las rutas pueden protegerse con `JwtAuthGuard` y `RolesGuard`, usando el decorador `@Roles(...)`. El registro público rechaza `ADMIN`; ese rol debe asignarse por un flujo administrativo controlado.
+JWTs expire after 15 minutes and include `user_id` and `role`. Routes can be protected with `JwtAuthGuard` and `RolesGuard`, using the `@Roles(...)` decorator. Public registration rejects `ADMIN`; that role must be assigned through a controlled administrative process.
 
-### Contrato de salud
+### Health Response Contract
 
 **Live — 200 OK**
 
@@ -146,7 +150,7 @@ Los JWT tienen una vigencia de 15 minutos e incluyen `user_id` y `role`. Las rut
 }
 ```
 
-**Ready — 503 Service Unavailable**
+**Readiness — 503 Service Unavailable**
 
 ```json
 {
@@ -159,9 +163,9 @@ Los JWT tienen una vigencia de 15 minutos e incluyen `user_id` y `role`. Las rut
 }
 ```
 
-## Verificación
+## Verification
 
-Desde `backend/`:
+From `backend/`:
 
 ```bash
 npm run build
@@ -170,7 +174,7 @@ npm run test:e2e
 npm run lint
 ```
 
-Desde la raíz:
+From the repository root:
 
 ```bash
 npm --prefix backend run build
@@ -179,4 +183,4 @@ npm --prefix backend run test:e2e
 npm --prefix backend run lint
 ```
 
-Las pruebas unitarias y e2e usan mocks para Prisma y no requieren una conexión real a Supabase.
+Unit and end-to-end tests use Prisma mocks and do not require a live Supabase connection.
