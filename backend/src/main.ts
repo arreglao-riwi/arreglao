@@ -1,15 +1,27 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api/v1');
+  app.use(cookieParser());
+
+  const config = app.get(ConfigService);
+  app.enableCors({
+    origin: config.getOrThrow<string>('FRONTEND_ORIGIN'),
+    credentials: true,
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+  });
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Arreglao API')
-    .setDescription('API REST del proyecto Arreglao')
+    .setDescription('REST API for the Arreglao platform.')
     .setVersion('1.0')
+    .addCookieAuth('arreglao_access_token', { type: 'apiKey' }, 'arreglao_access_token')
     .build();
 
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
@@ -18,8 +30,8 @@ async function bootstrap() {
   const port = Number(process.env.PORT ?? 3000);
 
   await app.listen(port);
-  console.log(`API disponible en http://localhost:${port}/api/v1`);
-  console.log(`Swagger disponible en http://localhost:${port}/docs`);
+  console.log(`API available at http://localhost:${port}/api/v1`);
+  console.log(`Swagger available at http://localhost:${port}/docs`);
 }
 
 await bootstrap();

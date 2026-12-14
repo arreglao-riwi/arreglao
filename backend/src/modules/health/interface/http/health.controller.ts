@@ -17,16 +17,16 @@ export class HealthController {
   ) {}
 
   @Get('live')
-  @ApiOperation({ summary: 'Comprueba que el proceso HTTP está activo' })
-  @ApiOkResponse({ description: 'La API está disponible' })
+  @ApiOperation({ summary: 'Check that the HTTP process is running' })
+  @ApiOkResponse({ description: 'The API is available.' })
   live() {
     return this.getLiveStatus.execute();
   }
 
   @Get('ready')
-  @ApiOperation({ summary: 'Comprueba que la API puede usar la base de datos' })
-  @ApiOkResponse({ description: 'La API y la base de datos están disponibles' })
-  @ApiServiceUnavailableResponse({ description: 'La base de datos no está disponible' })
+  @ApiOperation({ summary: 'Check that the API can access the database' })
+  @ApiOkResponse({ description: 'The API and database are available.' })
+  @ApiServiceUnavailableResponse({ description: 'The database is unavailable.' })
   ready() {
     return this.getReadyStatus.execute();
   }
