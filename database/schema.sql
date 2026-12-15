@@ -1,6 +1,9 @@
 -- ============================================================================
 -- ARREGLAO - ESQUEMA RELACIONAL NORMALIZADO (3FN) - POSTGRESQL / SUPABASE
 -- ============================================================================
+-- Fuente de verdad de la estructura de la base. Los cambios se aplican a mano en
+-- Supabase (SQL Editor) y se reflejan aquí y en backend/prisma/schema.prisma en
+-- el mismo PR (ver backend/README.md, sección "Database Changes").
 
 -- 1. Catálogo de Roles (3FN)
 CREATE TABLE roles (
