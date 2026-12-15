@@ -16,18 +16,167 @@ model Role {
 }
 
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  roleId       Int      @map("role_id")
-  fullName     String   @map("full_name") @db.VarChar(100)
-  email        String   @unique @db.VarChar(120)
-  phone        String?  @db.VarChar(20)
-  city         String?  @default("Barranquilla") @db.VarChar(50)
-  address      String?  @db.VarChar(200)
-  passwordHash String?  @map("password_hash") @db.Text
-  isActive     Boolean  @default(true) @map("is_active")
-  authProvider String   @default("LOCAL") @map("auth_provider") @db.VarChar(20)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  role         Role     @relation(fields: [roleId], references: [id])
+  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roleId              Int                  @map("role_id")
+  fullName            String               @map("full_name") @db.VarChar(100)
+  email               String               @unique @db.VarChar(120)
+  phone               String?              @db.VarChar(20)
+  city                String?              @default("Barranquilla") @db.VarChar(50)
+  address             String?              @db.VarChar(200)
+  passwordHash        String?              @map("password_hash") @db.Text
+  isActive            Boolean              @default(true) @map("is_active")
+  authProvider        String               @default("LOCAL") @map("auth_provider") @db.VarChar(20)
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  role                Role                 @relation(fields: [roleId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  professionalProfile ProfessionalProfile?
+  serviceRequests     ServiceRequest[]
+  reviews             Review[]
 
   @@map("users")
+}
+
+model Zone {
+  id                   Int                   @id @default(autoincrement())
+  city                 String                @db.VarChar(50)
+  sectorName           String                @map("sector_name") @db.VarChar(80)
+  professionalProfiles ProfessionalProfile[]
+  serviceRequests      ServiceRequest[]
+  historicalPrices     HistoricalPricing[]
+
+  @@map("zones")
+}
+
+model Category {
+  id                     Int                    @id @default(autoincrement())
+  name                   String                 @unique @db.VarChar(50)
+  description            String?
+  professionalCategories ProfessionalCategory[]
+  serviceRequests        ServiceRequest[]
+  historicalPrices       HistoricalPricing[]
+
+  @@map("categories")
+}
+
+// strikes_count has a database CHECK constraint (0 to 3) that Prisma does not model.
+model ProfessionalProfile {
+  userId            String                       @id @map("user_id") @db.Uuid
+  zoneId            Int                          @map("zone_id")
+  baseAddress       String?                      @map("base_address") @db.VarChar(200)
+  bio               String?
+  avatarUrl         String?                      @map("avatar_url")
+  verificationLevel String                       @default("UNVERIFIED") @map("verification_level") @db.VarChar(20)
+  subscriptionPlan  String                       @default("FREE") @map("subscription_plan") @db.VarChar(20)
+  strikesCount      Int                          @default(0) @map("strikes_count")
+  isSuspended       Boolean                      @default(false) @map("is_suspended")
+  updatedAt         DateTime                     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user              User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  zone              Zone                         @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  categories        ProfessionalCategory[]
+  portfolioPhotos   ProfessionalPortfolioPhoto[]
+  quotes            Quote[]
+  reviews           Review[]
+
+  @@map("professional_profiles")
+}
+
+model ProfessionalCategory {
+  professionalId String              @map("professional_id") @db.Uuid
+  categoryId     Int                 @map("category_id")
+  professional   ProfessionalProfile @relation(fields: [professionalId], references: [userId], onDelete: Cascade, onUpdate: NoAction)
+  category       Category            @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([professionalId, categoryId])
+  @@map("professional_categories")
+}
+
+model ProfessionalPortfolioPhoto {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  professionalId String              @map("professional_id") @db.Uuid
+  imageUrl       String              @map("image_url")
+  caption        String?             @db.VarChar(150)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  professional   ProfessionalProfile @relation(fields: [professionalId], references: [userId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("professional_portfolio_photos")
+}
+
+model ServiceRequest {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId            String    @map("client_id") @db.Uuid
+  zoneId              Int       @map("zone_id")
+  suggestedCategoryId Int?      @map("suggested_category_id")
+  serviceAddress      String    @map("service_address") @db.VarChar(200)
+  description         String
+  damagePhotoUrl      String?   @map("damage_photo_url")
+  aiEstimatedMinPrice Decimal?  @map("ai_estimated_min_price") @db.Decimal(10, 2)
+  aiEstimatedMaxPrice Decimal?  @map("ai_estimated_max_price") @db.Decimal(10, 2)
+  status              String    @default("OPEN") @db.VarChar(20)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  client              User      @relation(fields: [clientId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  zone                Zone      @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  suggestedCategory   Category? @relation(fields: [suggestedCategoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  quotes              Quote[]
+  job                 Job?
+
+  @@map("service_requests")
+}
+
+model Quote {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestId      String              @map("request_id") @db.Uuid
+  professionalId String              @map("professional_id") @db.Uuid
+  proposedPrice  Decimal             @map("proposed_price") @db.Decimal(10, 2)
+  estimatedHours Int?                @map("estimated_hours")
+  notes          String?
+  status         String              @default("PENDING") @db.VarChar(20)
+  expiresAt      DateTime            @default(dbgenerated("(now() + '48:00:00'::interval)")) @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  request        ServiceRequest      @relation(fields: [requestId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  professional   ProfessionalProfile @relation(fields: [professionalId], references: [userId], onDelete: NoAction, onUpdate: NoAction)
+  job            Job?
+
+  @@unique([requestId, professionalId])
+  @@map("quotes")
+}
+
+model Job {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestId       String         @unique @map("request_id") @db.Uuid
+  acceptedQuoteId String         @unique @map("accepted_quote_id") @db.Uuid
+  status          String         @default("ASSIGNED") @db.VarChar(20)
+  startedAt       DateTime?      @map("started_at") @db.Timestamptz(6)
+  completedAt     DateTime?      @map("completed_at") @db.Timestamptz(6)
+  request         ServiceRequest @relation(fields: [requestId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  acceptedQuote   Quote          @relation(fields: [acceptedQuoteId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  review          Review?
+
+  @@map("jobs")
+}
+
+// rating has a database CHECK constraint (1 to 5) that Prisma does not model.
+model Review {
+  id             String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId          String              @unique @map("job_id") @db.Uuid
+  clientId       String              @map("client_id") @db.Uuid
+  professionalId String              @map("professional_id") @db.Uuid
+  rating         Int
+  comment        String?
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  job            Job                 @relation(fields: [jobId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  client         User                @relation(fields: [clientId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  professional   ProfessionalProfile @relation(fields: [professionalId], references: [userId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("reviews")
+}
+
+model HistoricalPricing {
+  id         Int      @id @default(autoincrement())
+  categoryId Int      @map("category_id")
+  zoneId     Int      @map("zone_id")
+  finalPrice Decimal  @map("final_price") @db.Decimal(10, 2)
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  zone       Zone     @relation(fields: [zoneId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@map("historical_pricing")
 }
