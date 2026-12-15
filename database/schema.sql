@@ -48,7 +48,8 @@ CREATE TABLE professional_profiles (
     subscription_plan VARCHAR(20) NOT NULL DEFAULT 'FREE', -- 'FREE' (3 cotiz/mes), 'PRO' (ilimitadas)
     strikes_count INT NOT NULL DEFAULT 0 CHECK (strikes_count between 0 and 3), -- Regla de negocio: 3 faltas = suspensión
     is_suspended BOOLEAN NOT NULL DEFAULT FALSE,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    experience_range VARCHAR(10) CHECK (experience_range IN ('0-1', '1-3', '4-7', '8+')) -- Años de experiencia del técnico
 );
 
 -- 6. Tabla Pivote: Especialidades del Técnico (Muchos a Muchos)

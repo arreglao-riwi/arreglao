@@ -57,12 +57,15 @@ model Category {
   @@map("categories")
 }
 
-// strikes_count has a database CHECK constraint (0 to 3) that Prisma does not model.
+// Database CHECK constraints that Prisma does not model:
+// - strikes_count: 0 to 3.
+// - experience_range: '0-1', '1-3', '4-7' or '8+' (years of experience).
 model ProfessionalProfile {
   userId            String                       @id @map("user_id") @db.Uuid
   zoneId            Int                          @map("zone_id")
   baseAddress       String?                      @map("base_address") @db.VarChar(200)
   bio               String?
+  experienceRange   String?                      @map("experience_range") @db.VarChar(10)
   avatarUrl         String?                      @map("avatar_url")
   verificationLevel String                       @default("UNVERIFIED") @map("verification_level") @db.VarChar(20)
   subscriptionPlan  String                       @default("FREE") @map("subscription_plan") @db.VarChar(20)
