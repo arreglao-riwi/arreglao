@@ -1,41 +1,84 @@
 -- ============================================================================
 -- SEMILLA DE PRECIOS HISTÓRICOS (historical_pricing)
--- 3 Categorías x 5 Zonas x 3 Trabajos previos = 45 registros en COP
+-- - Busca IDs dinámicamente por nombre de categoría y zona (sin hardcodear SERIAL)
+-- - Idempotente (WHERE NOT EXISTS): seguro de ejecutar múltiples veces sin duplicar
+-- - Valores iniciales de referencia (COP) calibrados al mercado local de cada sector
+--   para alimentar el estimador de precios de IA antes de tener trabajos cerrados
 -- ============================================================================
 
-INSERT INTO historical_pricing (category_id, zone_id, final_price) VALUES
-    -- 1. AIRE ACONDICIONADO (category_id = 1)
-    -- Zona 1: Barranquilla - Norte - Centro Histórico
-    (1, 1, 130000.00), (1, 1, 160000.00), (1, 1, 220000.00),
-    -- Zona 2: Barranquilla - Riomar / Alto Prado
-    (1, 2, 160000.00), (1, 2, 210000.00), (1, 2, 280000.00),
-    -- Zona 3: Barranquilla - Suroriente / Suroccidente
-    (1, 3, 100000.00), (1, 3, 130000.00), (1, 3, 170000.00),
-    -- Zona 4: Soledad - Soledad Metropolitana
-    (1, 4, 100000.00), (1, 4, 135000.00), (1, 4, 175000.00),
-    -- Zona 5: Puerto Colombia - Corredor Universitario / Pradomar
-    (1, 5, 150000.00), (1, 5, 195000.00), (1, 5, 260000.00),
+INSERT INTO historical_pricing (category_id, zone_id, final_price)
+SELECT c.id, z.id, v.final_price
+FROM (
+    VALUES
+        -- 1. AIRE ACONDICIONADO
+        ('Aire Acondicionado', 'Barranquilla', 'Norte - Centro Histórico', 130000.00),
+        ('Aire Acondicionado', 'Barranquilla', 'Norte - Centro Histórico', 160000.00),
+        ('Aire Acondicionado', 'Barranquilla', 'Norte - Centro Histórico', 220000.00),
 
-    -- 2. PLOMERÍA (category_id = 2)
-    -- Zona 1: Barranquilla - Norte - Centro Histórico
-    (2, 1, 110000.00), (2, 1, 145000.00), (2, 1, 190000.00),
-    -- Zona 2: Barranquilla - Riomar / Alto Prado
-    (2, 2, 140000.00), (2, 2, 180000.00), (2, 2, 240000.00),
-    -- Zona 3: Barranquilla - Suroriente / Suroccidente
-    (2, 3, 85000.00),  (2, 3, 115000.00), (2, 3, 150000.00),
-    -- Zona 4: Soledad - Soledad Metropolitana
-    (2, 4, 85000.00),  (2, 4, 120000.00), (2, 4, 155000.00),
-    -- Zona 5: Puerto Colombia - Corredor Universitario / Pradomar
-    (2, 5, 130000.00), (2, 5, 170000.00), (2, 5, 220000.00),
+        ('Aire Acondicionado', 'Barranquilla', 'Riomar / Alto Prado', 160000.00),
+        ('Aire Acondicionado', 'Barranquilla', 'Riomar / Alto Prado', 210000.00),
+        ('Aire Acondicionado', 'Barranquilla', 'Riomar / Alto Prado', 280000.00),
 
-    -- 3. ELECTRICIDAD (category_id = 3)
-    -- Zona 1: Barranquilla - Norte - Centro Histórico
-    (3, 1, 120000.00), (3, 1, 155000.00), (3, 1, 210000.00),
-    -- Zona 2: Barranquilla - Riomar / Alto Prado
-    (3, 2, 150000.00), (3, 2, 195000.00), (3, 2, 260000.00),
-    -- Zona 3: Barranquilla - Suroriente / Suroccidente
-    (3, 3, 90000.00),  (3, 3, 125000.00), (3, 3, 165000.00),
-    -- Zona 4: Soledad - Soledad Metropolitana
-    (3, 4, 90000.00),  (3, 4, 120000.00), (3, 4, 160000.00),
-    -- Zona 5: Puerto Colombia - Corredor Universitario / Pradomar
-    (3, 5, 140000.00), (3, 5, 185000.00), (3, 5, 245000.00);
+        ('Aire Acondicionado', 'Barranquilla', 'Suroriente / Suroccidente', 100000.00),
+        ('Aire Acondicionado', 'Barranquilla', 'Suroriente / Suroccidente', 130000.00),
+        ('Aire Acondicionado', 'Barranquilla', 'Suroriente / Suroccidente', 170000.00),
+
+        ('Aire Acondicionado', 'Soledad', 'Soledad Metropolitana', 100000.00),
+        ('Aire Acondicionado', 'Soledad', 'Soledad Metropolitana', 135000.00),
+        ('Aire Acondicionado', 'Soledad', 'Soledad Metropolitana', 175000.00),
+
+        ('Aire Acondicionado', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 150000.00),
+        ('Aire Acondicionado', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 195000.00),
+        ('Aire Acondicionado', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 260000.00),
+
+        -- 2. PLOMERÍA
+        ('Plomería', 'Barranquilla', 'Norte - Centro Histórico', 110000.00),
+        ('Plomería', 'Barranquilla', 'Norte - Centro Histórico', 145000.00),
+        ('Plomería', 'Barranquilla', 'Norte - Centro Histórico', 190000.00),
+
+        ('Plomería', 'Barranquilla', 'Riomar / Alto Prado', 140000.00),
+        ('Plomería', 'Barranquilla', 'Riomar / Alto Prado', 180000.00),
+        ('Plomería', 'Barranquilla', 'Riomar / Alto Prado', 240000.00),
+
+        ('Plomería', 'Barranquilla', 'Suroriente / Suroccidente', 85000.00),
+        ('Plomería', 'Barranquilla', 'Suroriente / Suroccidente', 115000.00),
+        ('Plomería', 'Barranquilla', 'Suroriente / Suroccidente', 150000.00),
+
+        ('Plomería', 'Soledad', 'Soledad Metropolitana', 85000.00),
+        ('Plomería', 'Soledad', 'Soledad Metropolitana', 120000.00),
+        ('Plomería', 'Soledad', 'Soledad Metropolitana', 155000.00),
+
+        ('Plomería', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 130000.00),
+        ('Plomería', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 170000.00),
+        ('Plomería', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 220000.00),
+
+        -- 3. ELECTRICIDAD
+        ('Electricidad', 'Barranquilla', 'Norte - Centro Histórico', 120000.00),
+        ('Electricidad', 'Barranquilla', 'Norte - Centro Histórico', 155000.00),
+        ('Electricidad', 'Barranquilla', 'Norte - Centro Histórico', 210000.00),
+
+        ('Electricidad', 'Barranquilla', 'Riomar / Alto Prado', 150000.00),
+        ('Electricidad', 'Barranquilla', 'Riomar / Alto Prado', 195000.00),
+        ('Electricidad', 'Barranquilla', 'Riomar / Alto Prado', 260000.00),
+
+        ('Electricidad', 'Barranquilla', 'Suroriente / Suroccidente', 90000.00),
+        ('Electricidad', 'Barranquilla', 'Suroriente / Suroccidente', 125000.00),
+        ('Electricidad', 'Barranquilla', 'Suroriente / Suroccidente', 165000.00),
+
+        ('Electricidad', 'Soledad', 'Soledad Metropolitana', 90000.00),
+        ('Electricidad', 'Soledad', 'Soledad Metropolitana', 120000.00),
+        ('Electricidad', 'Soledad', 'Soledad Metropolitana', 160000.00),
+
+        ('Electricidad', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 140000.00),
+        ('Electricidad', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 185000.00),
+        ('Electricidad', 'Puerto Colombia', 'Corredor Universitario / Pradomar', 245000.00)
+) AS v(category_name, city, sector_name, final_price)
+JOIN categories c ON c.name = v.category_name
+JOIN zones z ON z.city = v.city AND z.sector_name = v.sector_name
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM historical_pricing hp
+    WHERE hp.category_id = c.id
+      AND hp.zone_id = z.id
+      AND hp.final_price = v.final_price
+);
