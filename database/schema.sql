@@ -17,6 +17,7 @@ CREATE TABLE users (
     phone VARCHAR(20) NULL, -- Clave para contacto directo por WhatsApp para futuras implementaciones
     city VARCHAR(50) NULL DEFAULT 'Barranquilla',
     address VARCHAR(200),
+    avatar_url TEXT,
     password_hash TEXT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     auth_provider VARCHAR(20) NOT NULL DEFAULT 'LOCAL',
