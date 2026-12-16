@@ -13,7 +13,7 @@ async function bootstrap() {
   app.enableCors({
     origin: config.getOrThrow<string>('FRONTEND_ORIGIN'),
     credentials: true,
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
   });
 
