@@ -8,6 +8,8 @@ export const environmentSchema = z.object({
   JWT_SECRET: z.string().min(32).optional(),
   FRONTEND_ORIGIN: z.string().url().optional(),
   AUTH_COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('lax'),
+  UPLOADS_DIR: z.string().min(1).default('uploads'),
+  API_PUBLIC_URL: z.string().url().optional(),
 }).superRefine((config, context) => {
   if (config.NODE_ENV !== 'test' && !config.JWT_SECRET) {
     context.addIssue({
