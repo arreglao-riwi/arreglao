@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { EXPERIENCE_RANGES, MAX_BIO_LENGTH } from '../../domain/professional-profile.js';
+import {
+  EXPERIENCE_RANGES,
+  MAX_BIO_LENGTH,
+  MAX_CAPTION_LENGTH,
+} from '../../domain/professional-profile.js';
 
 const catalogId = z.int32().positive();
 
@@ -15,5 +19,17 @@ export const saveProfileSchema = z
       .transform((ids) => [...new Set(ids)]),
     bio: z.string().trim().min(1).max(MAX_BIO_LENGTH),
     experienceRange: z.enum(EXPERIENCE_RANGES),
+  })
+  .strict();
+
+// Multipart fields are always text: an empty caption means "no caption".
+export const portfolioPhotoSchema = z
+  .object({
+    caption: z
+      .string()
+      .trim()
+      .max(MAX_CAPTION_LENGTH)
+      .optional()
+      .transform((caption) => caption || null),
   })
   .strict();

@@ -1,16 +1,54 @@
-import { Body, Controller, Put, Req } from '@nestjs/common';
-import { ApiBadRequestResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Req,
+  UploadedFile,
+} from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ZodValidationPipe } from '../../../../shared/interface/http/zod-validation.pipe.js';
 import type { AuthenticatedRequest } from '../../../auth/interface/http/authenticated-request.js';
+import { AddPortfolioPhotoUseCase } from '../../application/use-cases/add-portfolio-photo.use-case.js';
+import { DeletePortfolioPhotoUseCase } from '../../application/use-cases/delete-portfolio-photo.use-case.js';
 import { SaveProfileUseCase } from '../../application/use-cases/save-profile.use-case.js';
+import { UpdateAvatarUseCase } from '../../application/use-cases/update-avatar.use-case.js';
+import { ImageContentPipe, ImageUpload } from './image-upload.decorator.js';
 import { ProfessionalOnly } from './professional-only.decorator.js';
-import { ProfessionalProfileDto, SaveProfileRequestDto } from './professionals.dto.js';
-import { saveProfileSchema } from './professionals.schemas.js';
+import {
+  AddPortfolioPhotoRequestDto,
+  AvatarResponseDto,
+  PortfolioPhotoDto,
+  ProfessionalProfileDto,
+  SaveProfileRequestDto,
+  UploadAvatarRequestDto,
+} from './professionals.dto.js';
+import { portfolioPhotoSchema, saveProfileSchema } from './professionals.schemas.js';
 
 @ApiTags('Professionals')
 @Controller('professionals')
 export class ProfessionalsController {
-  constructor(private readonly saveProfile: SaveProfileUseCase) {}
+  constructor(
+    private readonly saveProfile: SaveProfileUseCase,
+    private readonly updateAvatar: UpdateAvatarUseCase,
+    private readonly addPortfolioPhoto: AddPortfolioPhotoUseCase,
+    private readonly deletePortfolioPhoto: DeletePortfolioPhotoUseCase,
+  ) {}
 
   @Put('me/profile')
   @ProfessionalOnly()
@@ -22,5 +60,47 @@ export class ProfessionalsController {
     @Body(new ZodValidationPipe(saveProfileSchema)) body: SaveProfileRequestDto,
   ): Promise<ProfessionalProfileDto> {
     return this.saveProfile.execute(request.user.user_id, body);
+  }
+
+  @Put('me/avatar')
+  @ProfessionalOnly()
+  @ImageUpload()
+  @ApiOperation({ summary: 'Upload or replace the profile photo' })
+  @ApiBody({ type: UploadAvatarRequestDto })
+  @ApiOkResponse({ type: AvatarResponseDto })
+  @ApiConflictResponse({ description: 'The professional has not created a profile yet.' })
+  avatar(
+    @Req() request: AuthenticatedRequest,
+    @UploadedFile(ImageContentPipe) image: Buffer,
+  ): Promise<AvatarResponseDto> {
+    return this.updateAvatar.execute(request.user.user_id, image);
+  }
+
+  @Post('me/portfolio-photos')
+  @ProfessionalOnly()
+  @ImageUpload()
+  @ApiOperation({ summary: 'Add a photo to the portfolio (10 at most)' })
+  @ApiBody({ type: AddPortfolioPhotoRequestDto })
+  @ApiCreatedResponse({ type: PortfolioPhotoDto })
+  @ApiConflictResponse({ description: 'The portfolio is full or there is no profile yet.' })
+  addPhoto(
+    @Req() request: AuthenticatedRequest,
+    @UploadedFile(ImageContentPipe) image: Buffer,
+    @Body(new ZodValidationPipe(portfolioPhotoSchema)) body: { caption: string | null },
+  ): Promise<PortfolioPhotoDto> {
+    return this.addPortfolioPhoto.execute(request.user.user_id, image, body.caption);
+  }
+
+  @Delete('me/portfolio-photos/:photoId')
+  @ProfessionalOnly()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete a photo from the portfolio' })
+  @ApiNoContentResponse({ description: 'Photo deleted.' })
+  @ApiNotFoundResponse({ description: 'The photo does not exist or belongs to someone else.' })
+  deletePhoto(
+    @Req() request: AuthenticatedRequest,
+    @Param('photoId', ParseUUIDPipe) photoId: string,
+  ): Promise<void> {
+    return this.deletePortfolioPhoto.execute(request.user.user_id, photoId);
   }
 }

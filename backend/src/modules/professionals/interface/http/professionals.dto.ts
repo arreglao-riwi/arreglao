@@ -1,8 +1,9 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   EXPERIENCE_RANGES,
   type ExperienceRange,
   MAX_BIO_LENGTH,
+  MAX_CAPTION_LENGTH,
 } from '../../domain/professional-profile.js';
 
 export class SaveProfileRequestDto {
@@ -22,6 +23,21 @@ export class SaveProfileRequestDto {
 
   @ApiProperty({ enum: EXPERIENCE_RANGES, example: '4-7', description: 'Years of experience.' })
   experienceRange!: ExperienceRange;
+}
+
+export class UploadAvatarRequestDto {
+  @ApiProperty({ type: 'string', format: 'binary', description: 'JPG, PNG or WebP, up to 5 MB.' })
+  file!: unknown;
+}
+
+export class AddPortfolioPhotoRequestDto extends UploadAvatarRequestDto {
+  @ApiPropertyOptional({ maxLength: MAX_CAPTION_LENGTH, example: 'Electrical panel replacement' })
+  caption?: string;
+}
+
+export class AvatarResponseDto {
+  @ApiProperty({ example: 'http://localhost:3000/uploads/professionals/<id>/avatar/<photo>.jpg' })
+  avatarUrl!: string;
 }
 
 export class ProfileZoneDto {
