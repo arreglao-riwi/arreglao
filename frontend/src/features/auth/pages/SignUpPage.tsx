@@ -2,17 +2,18 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import {
-  authApi,
   getAuthErrorMessage,
   type RegisterPayload,
 } from "../api/authApi";
 import { AuthLayout } from "../components/AuthLayout";
+import { useAuth } from "../context/AuthContext";
 
 const fieldClassName =
   "mt-1.5 w-full rounded-xl border-0 bg-surface px-4 py-3 text-sm text-on-surface outline-none transition focus:ring-2 focus:ring-navy";
 
 export function SignUpPage() {
   const navigate = useNavigate();
+  const { register, isLoading } = useAuth();
   const [searchParams] = useSearchParams();
   const [role, setRole] = useState<RegisterPayload["role"]>(
     searchParams.get("role") === "PROFESSIONAL" ? "PROFESSIONAL" : "CLIENT",
@@ -39,8 +40,8 @@ export function SignUpPage() {
     };
 
     try {
-      await authApi.register(payload);
-      navigate(payload.role === "PROFESSIONAL" ? "/perfil-profesional" : "/");
+      const user = await register(payload);
+      navigate(user.role === "PROFESSIONAL" ? "/perfil-profesional" : "/", { replace: true });
     } catch (error) {
       setErrorMessage(getAuthErrorMessage(error));
     } finally {
@@ -175,7 +176,7 @@ export function SignUpPage() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isLoading}
           className="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-navy transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70"
         >
           {isSubmitting ? "Creando cuenta…" : "Crear cuenta"}

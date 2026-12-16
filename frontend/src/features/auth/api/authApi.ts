@@ -30,56 +30,75 @@ export type LoginPayload = {
   password: string;
 };
 
-async function postWithCsrf<T>(path: string, body: unknown): Promise<T> {
+// Registro y login necesitan primero el token CSRF que exige el backend.
+async function getCsrfToken(): Promise<string> {
   const { csrfToken } = await apiClient.get<CsrfResponse>("auth/csrf");
-
-  return apiClient.post<T>(path, body, {
-    headers: { "X-CSRF-Token": csrfToken },
-  });
+  return csrfToken;
 }
 
 export const authApi = {
-  register(payload: RegisterPayload) {
-    return postWithCsrf<AuthMessageResponse>("auth/register", payload);
+  async register(payload: RegisterPayload) {
+    // El backend pide este encabezado para aceptar el registro.
+    const csrfToken = await getCsrfToken();
+
+    return apiClient.post<AuthMessageResponse>("auth/register", payload, {
+      headers: { "X-CSRF-Token": csrfToken },
+    });
   },
 
-  login(payload: LoginPayload) {
-    return postWithCsrf<AuthMessageResponse>("auth/login", payload);
+  async login(payload: LoginPayload) {
+    // El inicio de sesión también debe enviar un token CSRF.
+    const csrfToken = await getCsrfToken();
+
+    return apiClient.post<AuthMessageResponse>("auth/login", payload, {
+      headers: { "X-CSRF-Token": csrfToken },
+    });
   },
 
-  getCurrentUser() {
-    return apiClient.get<AuthenticatedUser>("auth/me");
+  async logout() {
+    const csrfToken = await getCsrfToken();
+
+    return apiClient.post<void>("auth/logout", {}, {
+      headers: { "X-CSRF-Token": csrfToken },
+    });
+  },
+
+  async getCurrentUser(): Promise<AuthenticatedUser> {
+    // El navegador envía la cookie HttpOnly automáticamente.
+    const response = await apiClient.get<unknown>("auth/me");
+
+    if (
+      typeof response !== "object" ||
+      response === null ||
+      !("user_id" in response) ||
+      typeof response.user_id !== "string" ||
+      !("role" in response) ||
+      !["CLIENT", "PROFESSIONAL", "ADMIN"].includes(String(response.role))
+    ) {
+      throw new TypeError("La respuesta de sesión no tiene el formato esperado.");
+    }
+
+    return response as AuthenticatedUser;
   },
 };
 
 export function getAuthErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && typeof error.body === "object" && error.body !== null) {
-    const { message } = error.body as { message?: unknown };
+  if (error instanceof ApiError) {
+    const message = readServerMessage(error.body);
 
-    if (typeof message === "string") {
-      if (message === "Email or password is incorrect") {
-        return "El correo o la contraseña son incorrectos.";
-      }
-      if (message === "An account with this email already exists") {
-        return "Ya existe una cuenta con este correo electrónico.";
-      }
-      if (message.includes("CSRF")) {
-        return "No fue posible validar la solicitud. Actualiza la página e inténtalo de nuevo.";
-      }
-      return message;
+    if (message === "Email or password is incorrect") {
+      return "El correo o la contraseña son incorrectos.";
     }
-    if (Array.isArray(message)) {
-      const messages = message
-        .map((item) => {
-          if (typeof item !== "object" || item === null || !("message" in item)) {
-            return undefined;
-          }
-          return typeof item.message === "string" ? item.message : undefined;
-        })
-        .filter((item): item is string => Boolean(item));
-
-      if (messages.length > 0) return messages.join(" ");
+    if (message === "An account with this email already exists") {
+      return "Ya existe una cuenta con este correo electrónico.";
     }
+    if (message === "A valid CSRF token is required") {
+      return "No fue posible validar la solicitud. Actualiza la página e inténtalo de nuevo.";
+    }
+    if (message === "Internal server error") {
+      return "El servidor no pudo completar el registro. Inténtalo de nuevo en unos minutos.";
+    }
+    if (message) return message;
   }
 
   if (error instanceof TypeError) {
@@ -87,4 +106,34 @@ export function getAuthErrorMessage(error: unknown): string {
   }
 
   return "Ocurrió un error. Revisa tus datos e inténtalo de nuevo.";
+}
+
+// Nest puede responder con un mensaje o con una lista de errores de validación.
+function readServerMessage(body: unknown): string | undefined {
+  if (typeof body !== "object" || body === null || !("message" in body)) {
+    return undefined;
+  }
+
+  const message = body.message;
+  if (typeof message === "string") return message;
+  if (!Array.isArray(message)) return undefined;
+
+  const messages: string[] = [];
+  for (const item of message) {
+    if (typeof item === "string") {
+      messages.push(item);
+      continue;
+    }
+
+    if (
+      typeof item === "object" &&
+      item !== null &&
+      "message" in item &&
+      typeof item.message === "string"
+    ) {
+      messages.push(item.message);
+    }
+  }
+
+  return messages.length > 0 ? messages.join(" ") : undefined;
 }

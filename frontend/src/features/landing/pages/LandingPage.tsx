@@ -1,27 +1,23 @@
 import { Link } from "react-router-dom";
+import { Wind, Wrench, Zap } from "lucide-react";
 import { SiteHeader } from "../../../components/SiteHeader";
-
-const heroPhoto =
-  "https://lh3.googleusercontent.com/aida/ALJJyrCMZ3SLoq1Zyti1NoTZJJzv2cXn9NGv8Zow59PNGdDn6vvV3r5gONoYO2MHrgFYfE8PClLkTEW6VxpTl9E80_3aC8qqEtP2-61IvgqSR0QPUTmZRGwIvZN5OACiEefoqShx59icdqx0U5iOzyCl5MExDvaThwr087GP9yPM-opbQJyiJM5tF466N6nK-NBe3UPLTw9abQE_lRCinnl9_5cU0gsJhCl649riz1xlsoplFvwrgoLMBg";
+import { arreglaoHeroImage } from "../../../shared/constants/images";
 
 const services = [
   {
     name: "Aire acondicionado",
-    image:
-      "https://lh3.googleusercontent.com/aida/ALJJyrDo-1OoAUXq9pDa98hakdwP4fg__jvi97LRXJVb_UquzLt5f-rybugVXQa8igExcfzg9UGHdzhObZ3t6di2aS8VECd5wuWwzXoTxNHm73HRMmEM-MxcbUlHMnSIr28pNGNzrO6Vu_pL4w71IMKhPWmFJ2t6hKMf9NZvjaKLL3YEDadH5GBcL7RVdDjAhmEPqcF4T6JjV8n_YOLOVUXYHlGBsJ3HqpWC9vdc1dyB_3gN-zji",
-    alt: "Servicio de aire acondicionado en un hogar",
+    description: "Instalación y reparación",
+    icon: Wind,
   },
   {
     name: "Plomería",
-    image:
-      "https://lh3.googleusercontent.com/aida/ALJJyrDRxzZl15RcuCrt1-YRy_NzClFkcMMf6TfME6zd4iHvarwvPXP03BJKBn7pU7RFkda-yCyGzh2mrOcTvh1q55HX-SAqPdMPBP6iFdIpGf9bB3JMS-WlciLR9qSuh0TSknD-kvRLn4gU6gXQd-JjpxsOjPh-4VPiScF3MC5hIyY4Vx2VVS2VvIVdc8v5vCV70jaWINmDYb_FccV2hvYsxMyAzgCcFUXEwzBzLufDJwrnmgqHBeLc",
-    alt: "Servicio de plomería residencial",
+    description: "Soluciones para tu hogar",
+    icon: Wrench,
   },
   {
     name: "Electricidad",
-    image:
-      "https://lh3.googleusercontent.com/aida/ALJJyrCvFf05S6t1s9u5J_bVlR0TbMXbOaYiGy89SZ5znJj4NSv-g3lNUZk5EV16mpu1lTv0-sbZwoefzgzJ_T37dqVG65_kb_iU_NB9070B8tWdjDMu04fWrE1q4BwYaxcUM3fBKdpheUbzBfw18AdWtv8St9wIfyWVNPSbcBX0au7XEZ6czmFHdP2-0NXm6LbQBsd6QpkEEXIFNprP9euZNfdIUH0btcSYTJLv2RlL1fYTQ5zA3G_6wJzGvls",
-    alt: "Servicio de electricidad residencial",
+    description: "Revisión y mantenimiento",
+    icon: Zap,
   },
 ];
 
@@ -33,79 +29,92 @@ const steps = [
   ["5", "Califica", "Comparte tu experiencia con otros vecinos."],
 ];
 
-const technicianPhoto =
-  "https://lh3.googleusercontent.com/aida/ALJJyrDHUVgOsQG04Lz7L3gZ0m5rOnno-_lPe7WI2ihul2ppkphTJ4OOhS-XtWJrV45UaLfnuYfx8qJwsRt_90F0NQ27jVazIbwXaYdcbOLgzNvbvAgkYU789r_mLEosfivOt6HACGQoqFB6rOVKX2M4gY4eD-spfdhDe5FFodxki1PorXkCmnPF5_ghX_IRCBthR0C_xzK9eUyihN8FYHdoPoCUzZFy8QRlNxnDFK6E9bRnQiDnTK_2_d8";
-
 export function LandingPage() {
   return (
     <div className="min-h-screen bg-surface text-on-surface">
       <SiteHeader />
 
       <main id="inicio">
-        <section className="relative flex min-h-[620px] items-center overflow-hidden bg-navy md:min-h-[700px]">
+        <section className="relative flex min-h-screen min-h-[100svh] items-center overflow-hidden bg-[#2f58ff] pt-20">
           <img
-            src={heroPhoto}
-            alt="Profesional de Arreglao trabajando en un hogar en Barranquilla"
-            className="absolute inset-0 h-full w-full object-cover"
+            src={arreglaoHeroImage}
+            alt="Aire acondicionado y herramientas de trabajo"
+            className="proposal-photo absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-navy/70" aria-hidden="true" />
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-[#0b1a5c]/85 via-[#2f58ff]/55 to-[#2f58ff]/10"
+            aria-hidden="true"
+          />
           <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-24 md:px-8 md:py-28">
             <div className="flex max-w-2xl flex-col items-start gap-6">
-              <p className="text-sm font-medium text-white/90">
+              <p className="text-sm font-semibold tracking-wide text-white/90">
                 Barranquilla · Soledad · Puerto Colombia
               </p>
-              <h1 className="font-display text-[32px] font-extrabold leading-[1.18] tracking-tight text-white text-balance sm:text-5xl md:text-[56px]">
-                Profesionales de confianza para Barranquilla
+              <h1 className="font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-white text-balance sm:text-6xl md:text-7xl">
+                Tu hogar,<br /> arreglao.
               </h1>
-              <p className="max-w-xl text-lg leading-7 text-white/90">
-                Aire acondicionado, plomería y electricidad con profesionales verificados. Compara cotizaciones reales y coordina directo por WhatsApp.
+              <p className="max-w-xl text-lg leading-7 text-white/90 md:text-xl">
+                Cuéntanos qué necesitas y recibe cotizaciones de profesionales verificados.
               </p>
               <div className="flex flex-col items-start gap-5 pt-1 sm:flex-row sm:items-center sm:gap-8">
                 <Link
                   to="/registro?role=CLIENT"
-                  className="inline-flex items-center justify-center rounded-xl bg-primary px-8 py-3.5 text-sm font-semibold text-navy transition-colors hover:bg-primary-hover"
+                  className="inline-flex items-center justify-center rounded-xl bg-primary px-8 py-3.5 text-sm font-bold text-[#0b0f14] transition-colors hover:bg-primary-hover"
                 >
-                  Describir mi daño
+                  Pedir cotización
                 </Link>
                 <Link
                   to="/registro?role=PROFESSIONAL"
                   className="text-sm font-semibold text-white underline-offset-4 transition hover:underline"
                 >
-                  Quiero ofrecer mis servicios
+                  Soy profesional
                 </Link>
               </div>
             </div>
           </div>
+          <aside className="absolute bottom-8 right-8 hidden max-w-xs rounded-2xl border border-white/70 bg-white/85 p-5 shadow-xl backdrop-blur-md lg:block">
+            <p className="font-display text-lg font-bold text-navy">Aire acondicionado</p>
+            <p className="mt-1 text-sm text-ink-muted">Compara cotizaciones de profesionales de tu zona.</p>
+            <Link to="/registro?role=CLIENT" className="mt-4 inline-flex rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-[#162d7a]">
+              Publicar solicitud
+            </Link>
+          </aside>
         </section>
 
-        <section id="servicios" className="mx-auto max-w-6xl px-6 py-20 md:px-8 md:py-[88px]">
+        <section id="servicios" className="mx-auto max-w-6xl scroll-mt-24 px-6 py-20 md:px-8 md:py-[88px]">
           <div className="mb-8 max-w-xl">
             <h2 className="font-display text-[28px] font-bold leading-tight tracking-tight text-navy md:text-[40px]">
               Servicios para tu hogar
             </h2>
           </div>
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            {services.map((service) => (
-              <Link
-                key={service.name}
-                to="/registro?role=CLIENT"
-                className="group relative block h-80 overflow-hidden rounded-xl fluent-shadow fluent-shadow-hover md:h-96"
-              >
-                <img
-                  src={service.image}
-                  alt={service.alt}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy/75 via-navy/5 to-transparent" aria-hidden="true" />
-                <h3 className="absolute bottom-6 left-6 font-display text-2xl font-bold text-white">
-                  {service.name}
-                </h3>
-              </Link>
-            ))}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {services.map((service) => {
+              const ServiceIcon = service.icon;
+
+              return (
+                <Link
+                  key={service.name}
+                  to="/registro?role=CLIENT"
+                  className="group flex min-h-56 flex-col justify-between rounded-2xl bg-white p-7 fluent-shadow fluent-shadow-hover md:min-h-64 md:p-8"
+                >
+                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-navy">
+                    <ServiceIcon aria-hidden="true" className="h-7 w-7" />
+                  </span>
+                  <span>
+                    <span className="block font-display text-xl font-bold text-navy">
+                      {service.name}
+                    </span>
+                    <span className="mt-1 block text-sm text-ink-muted">
+                      {service.description}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
-        <section id="como-funciona" className="bg-surface-card py-20 md:py-[88px]">
+        <section id="como-funciona" className="scroll-mt-24 bg-surface-card py-20 md:py-[88px]">
           <div className="mx-auto max-w-6xl px-6 md:px-8">
             <h2 className="mb-10 font-display text-[28px] font-bold leading-tight tracking-tight text-navy md:mb-12 md:text-[40px]">
               Cómo funciona
@@ -123,11 +132,17 @@ export function LandingPage() {
         </section>
 
         <section id="confianza" className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-20 md:grid-cols-2 md:px-8 md:py-[88px]">
-          <img
-            src={technicianPhoto}
-            alt="Profesional verificado de Arreglao listo para atender un servicio"
-            className="h-80 w-full rounded-xl object-cover fluent-shadow md:h-[440px]"
-          />
+          <div className="relative h-80 overflow-hidden rounded-2xl bg-[#2f58ff] fluent-shadow md:h-[440px]">
+            <img
+              src={arreglaoHeroImage}
+              alt="Aire acondicionado y herramientas de trabajo"
+              className="proposal-photo h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-navy/75 to-transparent" aria-hidden="true" />
+            <p className="absolute bottom-6 left-6 max-w-xs font-display text-2xl font-bold text-white">
+              Profesionales verificados para cuidar tu hogar.
+            </p>
+          </div>
           <div className="max-w-xl">
             <p className="mb-3 text-sm font-semibold text-ink-muted">Tu hogar, en buenas manos</p>
             <h2 className="font-display text-[28px] font-bold leading-tight tracking-tight text-navy md:text-[40px]">
@@ -150,7 +165,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section id="planes-profesionales" className="mx-auto max-w-6xl px-6 pb-20 md:px-8 md:pb-[88px]">
+        <section id="planes-profesionales" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-20 md:px-8 md:pb-[88px]">
           <div className="mb-8 max-w-2xl">
             <h2 className="font-display text-[28px] font-bold leading-tight tracking-tight text-navy md:text-[40px]">
               Planes para profesionales

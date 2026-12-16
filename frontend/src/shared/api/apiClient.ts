@@ -6,6 +6,10 @@ if (!configuredBaseUrl) {
 
 const baseUrl = configuredBaseUrl.replace(/\/+$/, "");
 
+type ApiRequestOptions = {
+  headers?: HeadersInit;
+};
+
 export class ApiError extends Error {
   readonly status: number;
   readonly body: unknown;
@@ -18,6 +22,7 @@ export class ApiError extends Error {
   }
 }
 
+// T indica el formato de respuesta que esperamos en cada llamada.
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -25,17 +30,15 @@ async function request<T>(
   const normalizedPath = path.replace(/^\/+/, "");
   const headers = new Headers(options.headers);
 
-  if (
-    options.body &&
-    !(options.body instanceof FormData) &&
-    !headers.has("Content-Type")
-  ) {
+  // JSON necesita este encabezado. FormData lo configura el navegador.
+  if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
   const response = await fetch(`${baseUrl}/${normalizedPath}`, {
     ...options,
     headers,
+    // Permite que el navegador envíe la cookie HttpOnly de sesión.
     credentials: "include",
   });
 
@@ -44,6 +47,7 @@ async function request<T>(
   }
 
   const contentType = response.headers.get("content-type") ?? "";
+  // Algunas respuestas son JSON y otras no tienen contenido.
   const body = contentType.includes("application/json")
     ? await response.json()
     : await response.text();
@@ -56,14 +60,14 @@ async function request<T>(
 }
 
 export const apiClient = {
-  get<T>(path: string, options?: Omit<RequestInit, "method" | "body">) {
+  get<T>(path: string, options: ApiRequestOptions = {}) {
     return request<T>(path, { ...options, method: "GET" });
   },
 
   post<T>(
     path: string,
     body: unknown,
-    options: Omit<RequestInit, "method" | "body"> = {},
+    options: ApiRequestOptions = {},
   ) {
     const isFormData = body instanceof FormData;
 

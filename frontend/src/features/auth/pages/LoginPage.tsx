@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
-import { authApi, getAuthErrorMessage } from "../api/authApi";
+import { getAuthErrorMessage } from "../api/authApi";
 import { AuthLayout } from "../components/AuthLayout";
+import { useAuth } from "../context/AuthContext";
 
 const fieldClassName =
   "mt-1.5 w-full rounded-xl border-0 bg-surface px-4 py-3 text-sm text-on-surface outline-none transition focus:ring-2 focus:ring-navy";
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const { login, isLoading } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -23,9 +25,8 @@ export function LoginPage() {
     const password = String(formData.get("password") ?? "");
 
     try {
-      await authApi.login({ email, password });
-      const user = await authApi.getCurrentUser();
-      navigate(user.role === "PROFESSIONAL" ? "/perfil-profesional" : "/");
+      const user = await login({ email, password });
+      navigate(user.role === "PROFESSIONAL" ? "/perfil-profesional" : "/", { replace: true });
     } catch (error) {
       setErrorMessage(getAuthErrorMessage(error));
     } finally {
@@ -36,8 +37,10 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <div className="mb-6">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-navy">Ingresa a Arreglao</h1>
-        <p className="mt-2 text-sm text-ink-muted">Ingresa con tu correo y contraseña para continuar.</p>
+        <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight text-[#0b0f14] sm:text-5xl">
+          Bienvenido<br /> de nuevo
+        </h1>
+        <p className="mt-4 text-sm text-ink-muted">Ingresa con tu correo y contraseña para continuar.</p>
       </div>
 
       <div className="mb-6 grid grid-cols-2 rounded-xl bg-surface p-1" role="tablist" aria-label="Tipo de acceso">
@@ -103,7 +106,7 @@ export function LoginPage() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isLoading}
           className="w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-navy transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70"
         >
           {isSubmitting ? "Ingresando…" : "Ingresar"}
@@ -111,9 +114,9 @@ export function LoginPage() {
       </form>
 
       <p className="mt-6 text-center text-sm text-ink-muted">
-        ¿Aún no tienes una cuenta?{" "}
+        ¿Aún no tienes cuenta?{" "}
         <Link to="/registro" className="font-semibold text-navy underline-offset-4 hover:underline">
-          Regístrate
+          Crear cuenta
         </Link>
       </p>
     </AuthLayout>
