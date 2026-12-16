@@ -44,7 +44,6 @@ CREATE TABLE professional_profiles (
     zone_id INT NOT NULL REFERENCES zones(id),
     base_address VARCHAR(200), -- Dirección o punto de partida del técnico
     bio TEXT,
-    avatar_url TEXT, -- URL pública en Supabase Storage ('professional-portfolios')
     verification_level VARCHAR(20) NOT NULL DEFAULT 'UNVERIFIED', -- 'UNVERIFIED', 'BASIC', 'VERIFIED'
     subscription_plan VARCHAR(20) NOT NULL DEFAULT 'FREE', -- 'FREE' (3 cotiz/mes), 'PRO' (ilimitadas)
     strikes_count INT NOT NULL DEFAULT 0 CHECK (strikes_count between 0 and 3), -- Regla de negocio: 3 faltas = suspensión
