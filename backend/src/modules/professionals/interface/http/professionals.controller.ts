@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
@@ -26,6 +27,7 @@ import { ZodValidationPipe } from '../../../../shared/interface/http/zod-validat
 import type { AuthenticatedRequest } from '../../../auth/interface/http/authenticated-request.js';
 import { AddPortfolioPhotoUseCase } from '../../application/use-cases/add-portfolio-photo.use-case.js';
 import { DeletePortfolioPhotoUseCase } from '../../application/use-cases/delete-portfolio-photo.use-case.js';
+import { GetPublicProfileUseCase } from '../../application/use-cases/get-public-profile.use-case.js';
 import { SaveProfileUseCase } from '../../application/use-cases/save-profile.use-case.js';
 import { UpdateAvatarUseCase } from '../../application/use-cases/update-avatar.use-case.js';
 import { ImageContentPipe, ImageUpload } from './image-upload.decorator.js';
@@ -48,6 +50,7 @@ export class ProfessionalsController {
     private readonly updateAvatar: UpdateAvatarUseCase,
     private readonly addPortfolioPhoto: AddPortfolioPhotoUseCase,
     private readonly deletePortfolioPhoto: DeletePortfolioPhotoUseCase,
+    private readonly getPublicProfile: GetPublicProfileUseCase,
   ) {}
 
   @Put('me/profile')
@@ -102,5 +105,13 @@ export class ProfessionalsController {
     @Param('photoId', ParseUUIDPipe) photoId: string,
   ): Promise<void> {
     return this.deletePortfolioPhoto.execute(request.user.user_id, photoId);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get the public profile of a professional' })
+  @ApiOkResponse({ type: ProfessionalProfileDto })
+  @ApiNotFoundResponse({ description: 'The professional does not exist or is not available.' })
+  publicProfile(@Param('id', ParseUUIDPipe) id: string): Promise<ProfessionalProfileDto> {
+    return this.getPublicProfile.execute(id);
   }
 }
