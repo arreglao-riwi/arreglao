@@ -15,7 +15,7 @@
 The Minimum Viable Product covers a single, complete end-to-end operational lifecycle:
 
 1. **Step 01 — Smart Request Creation:** A `CLIENT` publishes a repair request by selecting their service zone (`zone_id`), entering a text description, service address, and uploading a damage photo to **Supabase Storage** (`service-requests` bucket). The AI module classifies the service category and suggests a fair reference price range in COP based on historical pricing data.
-2. **Step 02 — Professional Quoting:** Verified `PROFESSIONAL` users matching the request's category and geographic zone submit quotes (price, estimated hours, and notes).
+2. **Step 02 — Professional Quoting:** Verified `PROFESSIONAL` users can view all open service requests across the pilot area, prioritizing those matching their preferred locality (`zone_id`) and service category to submit quotes (price, estimated hours, and notes).
 3. **Step 03 — Quote Comparison & Acceptance:** The `CLIENT` compares incoming quotes (verification badge, rating, AI review summary, and price) and accepts one winning offer.
 4. **Step 04 — Direct Contact & Job Execution:** Accepting a quote transitions the job lifecycle (`ASSIGNED` → `IN_PROGRESS` → `COMPLETED`) and unlocks a direct **WhatsApp** contact button (`wa.me`) between both parties.
 5. **Step 05 — Verified Reputation:** Once a job reaches `COMPLETED`, the `CLIENT` submits a verified 1–5 star review, which feeds the `PROFESSIONAL`'s public reputation and AI-generated review summary.
@@ -41,7 +41,7 @@ To ensure platform quality and prevent abuse, the backend enforces the following
 | Priority | Feature / Module | Included in MVP? |
 | :--- | :--- | :---: |
 | **Must Have** | Custom JWT registration & login (`HttpOnly` cookies + CSRF protection) for `CLIENT`, `PROFESSIONAL`, and `ADMIN` | Yes |
-| **Must Have** | `PROFESSIONAL` profile setup (zone, specialties, verification level, portfolio in **Supabase Storage**) | Yes |
+| **Must Have** | `PROFESSIONAL` profile setup (preferred locality/zone, specialties, verification level, portfolio in **Supabase Storage**) | Yes |
 | **Must Have** | Service request creation (client zone selection + AI damage classification + historical price range estimation) | Yes |
 | **Must Have** | Quoting engine enforcing max 5 quotes/request, 48h expiration, and 3 quotes/month limit on `FREE` plan | Yes |
 | **Must Have** | Quote acceptance, job state machine (`ASSIGNED` → `IN_PROGRESS` → `COMPLETED`), and WhatsApp redirect | Yes |
