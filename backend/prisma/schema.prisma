@@ -23,6 +23,7 @@ model User {
   phone               String?              @db.VarChar(20)
   city                String?              @default("Barranquilla") @db.VarChar(50)
   address             String?              @db.VarChar(200)
+  avatarUrl           String?              @map("avatar_url")
   passwordHash        String?              @map("password_hash") @db.Text
   isActive            Boolean              @default(true) @map("is_active")
   authProvider        String               @default("LOCAL") @map("auth_provider") @db.VarChar(20)
@@ -66,7 +67,6 @@ model ProfessionalProfile {
   baseAddress       String?                      @map("base_address") @db.VarChar(200)
   bio               String?
   experienceRange   String?                      @map("experience_range") @db.VarChar(10)
-  avatarUrl         String?                      @map("avatar_url")
   verificationLevel String                       @default("UNVERIFIED") @map("verification_level") @db.VarChar(20)
   subscriptionPlan  String                       @default("FREE") @map("subscription_plan") @db.VarChar(20)
   strikesCount      Int                          @default(0) @map("strikes_count")
