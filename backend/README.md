@@ -87,6 +87,35 @@ Successful output:
 Prisma/PostgreSQL connection verified with SELECT 1.
 ```
 
+## Database Changes
+
+`database/schema.sql` is the source of truth for the database structure. This project does not use Prisma migrations: `prisma/schema.prisma` only describes the existing tables so the Prisma client can use them.
+
+To change the structure:
+
+1. Agree on the change with the team, because everyone shares the same Supabase database.
+2. Run the SQL change (for example, `ALTER TABLE ...`) in the Supabase SQL Editor.
+3. Update `database/schema.sql` so it creates the same structure from scratch.
+4. Update `prisma/schema.prisma` to match and run `npx prisma generate`.
+5. Commit both files in the same PR and include the SQL from step 2 in the PR description.
+
+Check that `schema.prisma` matches the database. This command is read-only and does not change anything:
+
+```bash
+cd backend
+npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma
+```
+
+The expected output is `No difference detected.` Prisma does not model CHECK constraints, so they are not compared: keep them in `database/schema.sql`.
+
+### Commands That Must Never Run Against Supabase
+
+- `npx prisma migrate dev`: there are no migrations, so Prisma treats the existing tables as drift and offers to reset the database, deleting all data.
+- `npx prisma migrate reset`: drops and recreates the database.
+- `npx prisma db push`: changes the database directly to match `schema.prisma` and can drop tables or columns.
+
+If the Supabase direct host in `DIRECT_URL` cannot be reached (direct connections use IPv6), use the Supabase **Session Pooler** connection string (pooler host, port `5432`) as `DIRECT_URL`.
+
 ## Architecture
 
 ```text
