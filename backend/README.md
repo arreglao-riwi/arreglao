@@ -240,6 +240,8 @@ Send images as `multipart/form-data` in the `file` field (JPG, PNG, or WebP, up 
 
 The public profile never includes email, phone, address, or strikes. Suspended profiles and inactive accounts answer `404`.
 
+Photos are rebuilt with `sharp` before they are stored (`ImageSanitizer` in `shared/application/ports/image-sanitizer.ts`). This removes their metadata, including the GPS location, and applies their rotation. Damaged images and images with more than 50 megapixels answer `400`. `sharp` installs a binary for each operating system, so run `npm install` on every machine instead of copying `node_modules`.
+
 Images are stored on disk and served under `/uploads/`. To move them to Supabase Storage, implement `FileStorage` (`shared/application/ports/file-storage.ts`) and change the provider in `StorageModule`.
 
 ### Health Response Contract
