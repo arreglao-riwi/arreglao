@@ -157,6 +157,10 @@ Dependencies point inward toward the domain. Domain and Application must not imp
 - CSRF token: `GET /api/v1/auth/csrf`
 - Authenticated profile: `GET /api/v1/auth/me` (HttpOnly session cookie)
 - Logout: `POST /api/v1/auth/logout` (requires CSRF token)
+- Accept a quote: `POST /api/v1/quotes/:quoteId/accept` (CLIENT only; requires session cookie and CSRF token)
+- Advance a job: `POST /api/v1/jobs/:jobId/status` (CLIENT or PROFESSIONAL participant; requires session cookie and CSRF token; body `{ "status": "IN_PROGRESS" | "COMPLETED" }`)
+
+Quote acceptance is performed transactionally: the request is locked, ownership/open status and quote pending/expiry are checked, sibling pending quotes are rejected, the request becomes `ASSIGNED`, and the job is created. Job transitions only allow the next lifecycle state and use a conditional update to reject concurrent or out-of-order transitions. Both endpoints require valid UUIDs. The participant allowed to mark a job `COMPLETED` remains a product decision; until confirmed, either authorized participant may request the next ordered transition.
 
 Registration and login set a 15-minute `HttpOnly` cookie containing the signed JWT (`user_id` and `role`); the token is not returned in the response body. The browser retains the cookie across page reloads, so reload does not end the session; users must sign in again after the cookie expires or is cleared. Browser clients must send requests with credentials enabled. Before registration, login, or logout, call `GET /api/v1/auth/csrf`, keep the returned CSRF cookie, and send the returned token in the `X-CSRF-Token` header. The CSRF cookie is JavaScript-readable; the session cookie is not. CORS allows the configured `FRONTEND_ORIGIN` with credentials. Use HTTPS in production. For cross-site deployments, set `AUTH_COOKIE_SAME_SITE=none` and serve over HTTPS.
 

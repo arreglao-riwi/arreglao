@@ -12,6 +12,6 @@ import { RolesGuard } from './interface/http/roles.guard.js';
   imports: [PrismaModule, JwtModule.register({})],
   controllers: [AuthController],
   providers: [AuthCookieService, AuthService, CsrfGuard, JwtAuthGuard, RolesGuard],
-  exports: [AuthCookieService, CsrfGuard, JwtAuthGuard, RolesGuard],
+  exports: [AuthCookieService, CsrfGuard, JwtAuthGuard, JwtModule, RolesGuard],
 })
 export class AuthModule {}

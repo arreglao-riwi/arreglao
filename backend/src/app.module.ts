@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { QuotesJobsModule } from './modules/quotes-jobs/quotes-jobs.module.js';
 import { environmentSchema } from './shared/config/environment.schema.js';
 import { PrismaModule } from './shared/infrastructure/database/prisma/prisma.module.js';
 
@@ -19,6 +20,7 @@ import { PrismaModule } from './shared/infrastructure/database/prisma/prisma.mod
     PrismaModule,
     AuthModule,
     HealthModule,
+    QuotesJobsModule,
   ],
 })
 export class AppModule {}
