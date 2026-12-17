@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
+import sharp from 'sharp';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { FileStorage } from '../../../../shared/application/ports/file-storage.js';
@@ -13,7 +14,6 @@ import { ProfessionalsModule } from '../../professionals.module.js';
 
 const JWT_SECRET = 'test-secret-with-at-least-thirty-two-characters';
 const PROFESSIONAL_ID = 'b6f9dd2e-c1a2-4b13-942f-e388a04735f7';
-const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 describe('ProfessionalsController', () => {
   const profiles = {
@@ -93,7 +93,12 @@ describe('ProfessionalsController', () => {
     expect(profiles.save).not.toHaveBeenCalled();
   });
 
-  it('receives a portfolio photo as multipart', async () => {
+  it('receives a portfolio photo as multipart and stores it without metadata', async () => {
+    const photo = await sharp({ create: { width: 4, height: 4, channels: 3, background: 'red' } })
+      .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '10/1 59/1 0/1' } })
+      .png()
+      .toBuffer();
+    expect((await sharp(photo).metadata()).exif).toBeDefined();
     storage.save.mockResolvedValue('http://files/photo.png');
     profiles.addPortfolioPhoto.mockResolvedValue({ status: 'ADDED', photo: { id: 'photo-id' } });
     const { agent, csrfToken } = await signIn(UserRole.PROFESSIONAL);
@@ -102,11 +107,14 @@ describe('ProfessionalsController', () => {
       .post('/api/v1/professionals/me/portfolio-photos')
       .set('X-CSRF-Token', csrfToken)
       .field('caption', 'New panel')
-      .attach('file', PNG, '../../evil.html')
+      .attach('file', photo, '../../evil.html')
       .expect(201, { id: 'photo-id' });
     expect(storage.save.mock.calls[0]?.[0]).toMatch(
       new RegExp(`^professionals/${PROFESSIONAL_ID}/portfolio/[0-9a-f-]{36}\\.png$`),
     );
+    const stored = await sharp(storage.save.mock.calls[0]?.[1]).metadata();
+    expect(stored.format).toBe('png');
+    expect(stored.exif).toBeUndefined();
     expect(profiles.addPortfolioPhoto).toHaveBeenCalledWith(
       PROFESSIONAL_ID,
       { imageUrl: 'http://files/photo.png', caption: 'New panel' },

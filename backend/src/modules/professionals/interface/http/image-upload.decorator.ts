@@ -14,7 +14,10 @@ export const ImageUpload = () =>
   applyDecorators(
     UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_IMAGE_BYTES, files: 1 } })),
     ApiConsumes('multipart/form-data'),
-    ApiBadRequestResponse({ description: 'The file is missing or is not a JPG, PNG or WebP image.' }),
+    ApiBadRequestResponse({
+      description:
+        'The file is missing, damaged, larger than 50 megapixels or not a JPG, PNG or WebP image.',
+    }),
     ApiPayloadTooLargeResponse({ description: 'The image is larger than 5 MB.' }),
   );
 

@@ -6,6 +6,7 @@ import { DeletePortfolioPhotoUseCase } from './delete-portfolio-photo.use-case.j
 import { UpdateAvatarUseCase } from './update-avatar.use-case.js';
 
 const JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+const CLEAN_JPG = Buffer.from('image without metadata');
 const HTML = Buffer.from('<script>alert(1)</script>');
 
 const profiles = {
@@ -14,6 +15,7 @@ const profiles = {
   deletePortfolioPhoto: vi.fn(),
 };
 const storage = { save: vi.fn(), delete: vi.fn() };
+const sanitizer = { sanitize: vi.fn() };
 const dependencies = [
   profiles as unknown as ProfessionalProfileRepository,
   storage as unknown as FileStorage,
@@ -22,10 +24,11 @@ const dependencies = [
 beforeEach(() => {
   vi.resetAllMocks();
   storage.save.mockImplementation(async (key: string) => `http://files/${key}`);
+  sanitizer.sanitize.mockResolvedValue(CLEAN_JPG);
 });
 
 describe('UpdateAvatarUseCase', () => {
-  const useCase = new UpdateAvatarUseCase(...dependencies);
+  const useCase = new UpdateAvatarUseCase(...dependencies, sanitizer);
 
   it('saves the new avatar and deletes the previous file', async () => {
     profiles.replaceAvatar.mockResolvedValue({ previousUrl: 'http://files/old.jpg' });
@@ -35,6 +38,15 @@ describe('UpdateAvatarUseCase', () => {
     expect(avatarUrl).toMatch(/^http:\/\/files\/professionals\/user-id\/avatar\/[0-9a-f-]{36}\.jpg$/);
     expect(profiles.replaceAvatar).toHaveBeenCalledWith('user-id', avatarUrl);
     expect(storage.delete.mock.calls).toEqual([['http://files/old.jpg']]);
+  });
+
+  it('stores the image without metadata, never the original', async () => {
+    profiles.replaceAvatar.mockResolvedValue({ previousUrl: null });
+
+    await useCase.execute('user-id', JPG);
+
+    expect(sanitizer.sanitize).toHaveBeenCalledWith(JPG);
+    expect(storage.save).toHaveBeenCalledExactlyOnceWith(expect.any(String), CLEAN_JPG);
   });
 
   it('removes the new file when there is no profile', async () => {
@@ -53,7 +65,7 @@ describe('UpdateAvatarUseCase', () => {
 });
 
 describe('AddPortfolioPhotoUseCase', () => {
-  const useCase = new AddPortfolioPhotoUseCase(...dependencies);
+  const useCase = new AddPortfolioPhotoUseCase(...dependencies, sanitizer);
 
   it('returns the added photo', async () => {
     const photo = { id: 'photo-id' };
@@ -65,6 +77,7 @@ describe('AddPortfolioPhotoUseCase', () => {
       { imageUrl: expect.stringContaining('/user-id/portfolio/'), caption: 'My work' },
       10,
     );
+    expect(storage.save).toHaveBeenCalledExactlyOnceWith(expect.any(String), CLEAN_JPG);
     expect(storage.delete).not.toHaveBeenCalled();
   });
 
@@ -80,6 +93,13 @@ describe('AddPortfolioPhotoUseCase', () => {
 
   it('does not store a file that is not an image', async () => {
     await expect(useCase.execute('user-id', HTML, null)).rejects.toBeInstanceOf(BadRequestException);
+    expect(storage.save).not.toHaveBeenCalled();
+  });
+
+  it('does not store an image that cannot be cleaned', async () => {
+    sanitizer.sanitize.mockResolvedValue(null);
+
+    await expect(useCase.execute('user-id', JPG, null)).rejects.toBeInstanceOf(BadRequestException);
     expect(storage.save).not.toHaveBeenCalled();
   });
 });
