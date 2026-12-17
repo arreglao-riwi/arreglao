@@ -7,6 +7,9 @@ export const environmentSchema = z.object({
   DIRECT_URL: z.string().min(1).optional(),
   JWT_SECRET: z.string().min(32).optional(),
   FRONTEND_ORIGIN: z.string().url().optional(),
+  AI_DAMAGE_CLASSIFICATION_URL: z.string().url().optional(),
+  AI_PRICE_ESTIMATE_URL: z.string().url().optional(),
+  AI_TIMEOUT_MS: z.coerce.number().int().positive().default(2500),
   AUTH_COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).default('lax'),
 }).superRefine((config, context) => {
   if (config.NODE_ENV !== 'test' && !config.JWT_SECRET) {
