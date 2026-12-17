@@ -7,7 +7,7 @@ export type JobActorRole = typeof UserRole.CLIENT | typeof UserRole.PROFESSIONAL
 
 export type AuthorizedJobLookup =
   | { found: true; status: JobStatus }
-  | { found: false; reason: 'NOT_FOUND' | 'FORBIDDEN' };
+  | { found: false; reason: 'NOT_FOUND' | 'FORBIDDEN' | 'UNSUPPORTED_STATUS' };
 
 export type TransitionJobStatusInput = {
   jobId: string;
@@ -34,8 +34,8 @@ export interface JobLifecycleRepository {
 
   /**
    * Implement as a conditional update on expectedStatus so concurrent requests cannot
-   * skip the lifecycle order; write startedAt or completedAt with the same update.
-   * The Prisma adapter is pending integration of the Job model.
+    * skip the lifecycle order; write startedAt or completedAt with the same update.
+    * The Prisma adapter uses updateMany and succeeds only when exactly one row matched.
    */
   compareAndSetJobStatus(input: CompareAndSetJobStatusInput): Promise<boolean>;
 }

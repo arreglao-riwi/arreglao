@@ -18,10 +18,9 @@ export type AcceptQuoteInput = {
 
 export interface QuoteAcceptanceRepository {
   /**
-   * The Prisma adapter is still pending. Once Quote and Job are available in the schema,
-   * implement this as one transaction: verify ownership, OPEN/PENDING state and
-   * expiresAt >= database time, then accept this quote, reject its pending siblings,
-   * assign the request and create the job.
+  * The Prisma adapter serializes accepts by locking the parent request and performs
+  * ownership, OPEN/PENDING, and database-clock expiry checks before atomically
+  * accepting this quote, rejecting siblings, assigning the request, and creating the job.
    */
   acceptPendingUnexpiredQuote(input: AcceptQuoteInput): Promise<AcceptQuoteResult>;
 }

@@ -30,6 +30,9 @@ export class TransitionJobStatusUseCase {
 
     if (!lookup.found) {
       if (lookup.reason === 'NOT_FOUND') throw new NotFoundException('Job not found');
+      if (lookup.reason === 'UNSUPPORTED_STATUS') {
+        throw new ConflictException('Job is not in a transitionable state');
+      }
       throw new ForbiddenException('Only job participants can change its status');
     }
 
