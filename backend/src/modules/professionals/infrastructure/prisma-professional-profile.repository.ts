@@ -19,10 +19,9 @@ const profileSelect = {
   userId: true,
   bio: true,
   experienceRange: true,
-  avatarUrl: true,
   verificationLevel: true,
   subscriptionPlan: true,
-  user: { select: { fullName: true } },
+  user: { select: { fullName: true, avatarUrl: true } },
   zone: { select: { id: true, city: true, sectorName: true } },
   categories: {
     select: { category: { select: { id: true, name: true } } },
@@ -79,11 +78,11 @@ export class PrismaProfessionalProfileRepository implements ProfessionalProfileR
     return this.prisma.$transaction(async (tx) => {
       if (!(await this.lockProfile(tx, userId))) return null;
 
-      const { avatarUrl: previousUrl } = await tx.professionalProfile.findUniqueOrThrow({
-        where: { userId },
+      const { avatarUrl: previousUrl } = await tx.user.findUniqueOrThrow({
+        where: { id: userId },
         select: { avatarUrl: true },
       });
-      await tx.professionalProfile.update({ where: { userId }, data: { avatarUrl } });
+      await tx.user.update({ where: { id: userId }, data: { avatarUrl }, select: { id: true } });
       return { previousUrl };
     });
   }
@@ -134,6 +133,7 @@ export class PrismaProfessionalProfileRepository implements ProfessionalProfileR
       ...profile,
       id: userId,
       fullName: user.fullName,
+      avatarUrl: user.avatarUrl,
       categories: categories.map(({ category }) => category),
     };
   }
