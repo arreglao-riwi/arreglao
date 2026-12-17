@@ -30,6 +30,7 @@ ON storage.objects
 FOR SELECT
 TO public
 USING (bucket_id = 'user-avatars');
+```
 
 ## 3. Object Key & Stable Public URL Format
 
