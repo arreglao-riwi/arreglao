@@ -35,8 +35,8 @@ Edit `backend/.env` and replace all example values:
 - `JWT_SECRET`: required outside tests; random secret of at least 32 characters used to sign and verify tokens.
 - `FRONTEND_ORIGIN`: required outside tests; browser origin for credentialed CORS. Set it to `http://localhost:5173` for local development.
 - `AUTH_COOKIE_SAME_SITE`: cookie policy, `strict`, `lax`, or `none`; defaults to `lax`. `none` requires Secure cookies.
-- `AI_DAMAGE_CLASSIFICATION_URL`: optional HTTP endpoint implementing the `damage_classification` envelope. When missing or unavailable, creation continues with the safe classification fallback.
-- `AI_PRICE_ESTIMATE_URL`: optional HTTP endpoint implementing the `price_estimate` envelope. When missing or unavailable, creation continues with the safe zero-range fallback.
+- `AI_DAMAGE_CLASSIFICATION_URL`: optional, provisional HTTP URL for the `damage_classification` endpoint. Confirm the actual route with the AI service developer. When missing or unavailable, creation continues with the safe classification fallback.
+- `AI_PRICE_ESTIMATE_URL`: optional, provisional HTTP URL for the `price_estimate` endpoint. Confirm the actual route with the AI service developer. When missing or unavailable, creation continues with the safe zero-range fallback.
 - `AI_TIMEOUT_MS`: AI request timeout in milliseconds; defaults to `2500` so model outages do not block publishing.
 
 Example format only; never commit real credentials to the repository:
@@ -53,6 +53,8 @@ AI_DAMAGE_CLASSIFICATION_URL="http://localhost:8000/damage-classification"
 AI_PRICE_ESTIMATE_URL="http://localhost:8000/price-estimate"
 AI_TIMEOUT_MS=2500
 ```
+
+The two `localhost:8000` URLs above are examples, not agreed service routes. The current Python AI prototype exposes a library/CLI, not an HTTP server. The backend adapter assumes that the AI developer will provide an HTTP-compatible service, or coordinate an alternative transport, and confirm the final URLs before deployment.
 
 Do not commit `.env`. The `.env.example` template may be versioned and must contain placeholder values only.
 
@@ -165,7 +167,52 @@ Dependencies point inward toward the domain. Domain and Application must not imp
 - Logout: `POST /api/v1/auth/logout` (requires CSRF token)
 - Create service request: `POST /api/v1/service-requests` (CLIENT only, requires CSRF token; multipart fields `description`, `serviceAddress`, `zoneId`, and optional `damagePhoto`)
 
-Service request creation uses the strict AI envelopes from `ai/docs/JSON_CONTRACTS.md`, sends up to 20 historical prices for the classified category and selected zone, and persists the request as `OPEN`. AI failure or an invalid envelope uses safe fallback values and does not block creation. The image field is optional until the shared storage and image-sanitizer adapter from PR #12 is integrated; a supplied photo is never accepted as a client-provided URL.
+### Service Request AI Integration Handoff
+
+The backend owns the request lifecycle and calls the AI service; the AI service does not call the NestJS API to create a request. The flow is:
+
+1. Nest validates the client input and selected zone.
+2. Nest sends the description to the damage-classification endpoint.
+3. Nest maps the returned category to the local categories, queries up to 20 `historical_pricing` rows for that category and zone, and sends them with the description and zone to the price-estimate endpoint.
+4. Nest validates both responses and stores the request as `OPEN` with the suggested category (when supported) and estimated price range.
+
+The backend currently assumes these request payloads, matching the Python models in `ai/src/arreglao_ai/models.py`:
+
+```json
+{
+  "description": "La unidad no enfria y gotea agua.",
+  "image_observations": [],
+  "locale": "es-CO"
+}
+```
+
+```json
+{
+  "category": "Plomeria",
+  "description": "Hay una fuga debajo del lavamanos.",
+  "zone": "Barranquilla - Riomar / Alto Prado",
+  "urgency": "medium",
+  "historical_prices": [
+    { "amount": 150000, "currency": "COP", "source": "historical_pricing" }
+  ],
+  "locale": "es-CO"
+}
+```
+
+Both endpoints must return the strict success/error envelopes documented in [`../ai/docs/JSON_CONTRACTS.md`](../ai/docs/JSON_CONTRACTS.md), with `meta.feature` matching the requested feature. The backend validates the envelope and payload instead of trusting arbitrary JSON. On `ok: false`, it uses a schema-valid `error.fallback` when available. On timeout, transport failure, invalid JSON/schema, or mismatched feature, it uses its own safe fallback: no suggested category and a `0` to `0` COP range. These failures do not block request creation. The configured timeout defaults to 2500 ms.
+
+Only `air_conditioning`, `plumbing`, and `electrical` are currently mapped to database categories. The AI developer should keep the classifier enum aligned with these values. An unknown category is treated as unsupported: the request is still created with `suggested_category_id = null`, and price estimation is skipped.
+
+**Image analysis is not currently sent to AI.** The current contract accepts `image_observations`, not an image URL or binary; Nest sends an empty array. The uploaded photo is a separate request asset. After PR #12's storage and image-sanitizer adapter is integrated, the team must decide how image observations will be produced and whether the AI contract needs an image-analysis capability. Until then, `damagePhoto` is optional and is never replaced with a client-supplied URL.
+
+Before enabling the real service, coordinate and confirm:
+
+- The actual HTTP routes and deployment/base URL for both features (the `.env.example` URLs are placeholders).
+- Whether the AI service itself applies a timeout, and that failures return the documented `ok: false` envelope where possible; network timeouts may produce no envelope.
+- The exact category enum values and whether an unsupported category should remain unmapped as described above.
+- Whether AI receives only text for the first iteration or will later receive safe image observations through an agreed contract.
+
+The current Python prototype does not provide these HTTP routes by itself; this section describes the backend integration contract and the remaining handoff, not a claim that the AI server is already deployed.
 
 Registration and login set a 15-minute `HttpOnly` cookie containing the signed JWT (`user_id` and `role`); the token is not returned in the response body. The browser retains the cookie across page reloads, so reload does not end the session; users must sign in again after the cookie expires or is cleared. Browser clients must send requests with credentials enabled. Before registration, login, or logout, call `GET /api/v1/auth/csrf`, keep the returned CSRF cookie, and send the returned token in the `X-CSRF-Token` header. The CSRF cookie is JavaScript-readable; the session cookie is not. CORS allows the configured `FRONTEND_ORIGIN` with credentials. Use HTTPS in production. For cross-site deployments, set `AUTH_COOKIE_SAME_SITE=none` and serve over HTTPS.
 
