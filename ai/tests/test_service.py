@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from arreglao_ai.assets import PROMPT_VERSION
 from arreglao_ai.fallbacks import fallback_for
 from arreglao_ai.llm import FakeLLM
 from arreglao_ai.models import (
@@ -60,7 +61,7 @@ def test_success_envelope(method, input_fixture, output_fixture, model, feature)
     assert isinstance(result.data, model)
     assert result.meta.feature is feature
     assert result.meta.model == "fake"
-    assert result.meta.prompt_version == "1.0.0"
+    assert result.meta.prompt_version == PROMPT_VERSION
     assert result.meta.schema_version == "1.0.0"
     assert result.meta.latency_ms >= 0
     assert result.meta.request_id

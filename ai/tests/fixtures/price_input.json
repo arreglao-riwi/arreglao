@@ -1,23 +1,23 @@
 {
-  "category": "plumbing",
+  "category": "Plomería",
   "description": "Fuga de agua debajo del lavamanos",
-  "zone": "Alto Prado",
+  "zone": "Barranquilla - Riomar / Alto Prado",
   "urgency": "medium",
   "historical_prices": [
     {
       "amount": 120000,
       "currency": "COP",
-      "source": "job_2026_04"
+      "source": "historical_pricing"
     },
     {
       "amount": 180000,
       "currency": "COP",
-      "source": "job_2026_07"
+      "source": "historical_pricing"
     },
     {
       "amount": 150000,
       "currency": "COP",
-      "source": "job_2026_09"
+      "source": "historical_pricing"
     }
   ],
   "locale": "es-CO"
