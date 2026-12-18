@@ -1,8 +1,8 @@
-# Arreglao AI — US-9 prototype
+# Arreglao AI — US-9 prototype + US-18 HTTP service
 
 Structured prompts and JSON contracts for the three AI features in Sprint 0:
 
-1. Damage classification from text and photo observations.
+1. Damage classification from text (images are not sent to the model).
 2. Fair price range suggestion in COP.
 3. Technician review summarization.
 
@@ -13,7 +13,8 @@ This is a **prototype**, not the production agent. It does not include RAG, memo
 - Python 3.12
 - Pydantic v2 for input/output validation
 - JSON Schema (Draft 2020-12) as the language-agnostic contract
-- pytest for offline tests
+- FastAPI + Uvicorn for the internal HTTP adapter (optional `server` extra)
+- pytest + httpx for offline tests
 - No provider SDK required: the LLM client is a small protocol; tests use a fake client
 
 ## Layout
@@ -21,6 +22,7 @@ This is a **prototype**, not the production agent. It does not include RAG, memo
 ```text
 ai/
 ├── src/arreglao_ai/
+│   ├── api.py           # FastAPI HTTP adapter (US-18)
 │   ├── assets.py        # prompt/schema loading and rendering
 │   ├── cli.py           # offline-capable CLI
 │   ├── fallbacks.py     # safe defaults per feature
@@ -40,8 +42,7 @@ From `ai/` on Windows PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\python.exe -m pip install pytest jsonschema
+.\.venv\Scripts\python.exe -m pip install -e ".[server,dev]"
 .\.venv\Scripts\python.exe -m pytest
 ```
 
@@ -62,6 +63,42 @@ $env:AI_MODEL = "gpt-4.1-mini"
 
 No secret is stored in the repository. `.env` files are ignored.
 
+## HTTP service (US-18 handoff)
+
+`arreglao_ai.api` exposes the two routes the NestJS service-request module calls:
+
+| Method | Route | Feature |
+|---|---|---|
+| `POST` | `/damage-classification` | `damage_classification` |
+| `POST` | `/price-estimate` | `price_estimate` |
+| `GET` | `/health` | liveness |
+
+Run it locally:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[server,dev]"
+$env:AI_BASE_URL = "https://api.openai.com/v1"
+$env:AI_API_KEY = "..."
+$env:AI_MODEL = "gpt-4.1-mini"
+.\.venv\Scripts\python.exe -m uvicorn arreglao_ai.api:app --host 127.0.0.1 --port 8000
+```
+
+Check it:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+The routes accept JSON and always return HTTP 200 with the same envelope as the CLI; the backend branches on `ok`. See `docs/JSON_CONTRACTS.md` for the request and response examples.
+
+### Backend contract notes
+
+- The NestJS branch `feat/service-request-classification` calls `AI_DAMAGE_CLASSIFICATION_URL` (`/damage-classification`) and `AI_PRICE_ESTIMATE_URL` (`/price-estimate`). Those are the routes implemented here.
+- The backend sends `image_observations: []`. This service does not analyze images; the photo is stored by the backend as a separate request asset. The field stays in the schema for compatibility.
+- The backend maps only `air_conditioning`, `plumbing`, and `electrical` to database categories. The classifier keeps `gas`, `appliance`, `structural`, and `other` for honest triage; the backend treats them as unsupported (`suggested_category_id = null`, no price estimate). If the team wants strictly three categories, change the enum in a new schema version.
+- The backend timeout defaults to 2500 ms (`AI_TIMEOUT_MS`). A real model call can exceed that; set it high enough for your model (for example 10000 ms) or use a low-latency model. If the backend aborts first, it uses its own safe fallback.
+- The service is internal: bind it to localhost or a private network and do not expose it publicly. The prototype does not implement inter-service authentication.
+
 ## Response contract
 
 Every feature returns the same envelope:
@@ -73,7 +110,7 @@ Every feature returns the same envelope:
   "meta": {
     "feature": "damage_classification",
     "model": "gpt-4.1-mini",
-    "prompt_version": "1.0.0",
+    "prompt_version": "1.1.0",
     "schema_version": "1.0.0",
     "latency_ms": 812,
     "request_id": "2f1c..."
