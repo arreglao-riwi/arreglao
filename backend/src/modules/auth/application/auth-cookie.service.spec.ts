@@ -38,7 +38,7 @@ describe('AuthCookieService', () => {
       2,
       'arreglao_csrf_token',
       expect.any(String),
-      expect.objectContaining({ httpOnly: false, sameSite: 'lax', path: '/api/v1/auth' }),
+      expect.objectContaining({ httpOnly: false, sameSite: 'lax', path: '/api/v1' }),
     );
   });
 });

@@ -35,6 +35,8 @@ Edit `backend/.env` and replace all example values:
 - `JWT_SECRET`: required outside tests; random secret of at least 32 characters used to sign and verify tokens.
 - `FRONTEND_ORIGIN`: required outside tests; browser origin for credentialed CORS. Set it to `http://localhost:5173` for local development.
 - `AUTH_COOKIE_SAME_SITE`: cookie policy, `strict`, `lax`, or `none`; defaults to `lax`. `none` requires Secure cookies.
+- `UPLOADS_DIR`: folder for uploaded images, relative to `backend/`; defaults to `uploads` (ignored by Git).
+- `API_PUBLIC_URL`: public URL of the API, used to build image URLs; defaults to `http://localhost:PORT`.
 
 Example format only; never commit real credentials to the repository:
 
@@ -87,6 +89,24 @@ Successful output:
 Prisma/PostgreSQL connection verified with SELECT 1.
 ```
 
+## Local Database
+
+Use a local PostgreSQL while developing features that create data or upload images. Images are stored on your disk, so records created in the shared Supabase database would point to files that nobody else has.
+
+From the repository root:
+
+```bash
+docker run -d --name arreglao-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=arreglao -p 127.0.0.1:5433:5432 -v arreglao-db-data:/var/lib/postgresql/data postgres:17
+docker exec -i arreglao-db psql -U postgres -d arreglao < database/schema.sql
+```
+
+Start the API with that database without editing `.env`:
+
+```bash
+cd backend
+DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5433/arreglao" npm run start:dev
+```
+
 ## Database Changes
 
 `database/schema.sql` is the source of truth for the database structure. This project does not use Prisma migrations: `prisma/schema.prisma` only describes the existing tables so the Prisma client can use them.
@@ -124,16 +144,25 @@ src/
 ├── app.module.ts
 ├── shared/
 │   ├── config/
-│   └── infrastructure/database/prisma/
+│   ├── application/ports/
+│   ├── infrastructure/
+│   │   ├── database/prisma/
+│   │   └── storage/
+│   └── interface/http/
 └── modules/
   ├── auth/
   │   ├── domain/
   │   ├── application/
   │   └── interface/http/
-    └── health/
-        ├── domain/
-        ├── application/use-cases/
-        └── interface/http/
+  ├── catalogs/
+  ├── health/
+  └── professionals/
+      ├── domain/
+      ├── application/
+      │   ├── ports/
+      │   └── use-cases/
+      ├── infrastructure/
+      └── interface/http/
 ```
 
 ### Dependency Rules
@@ -157,8 +186,11 @@ Dependencies point inward toward the domain. Domain and Application must not imp
 - CSRF token: `GET /api/v1/auth/csrf`
 - Authenticated profile: `GET /api/v1/auth/me` (HttpOnly session cookie)
 - Logout: `POST /api/v1/auth/logout` (requires CSRF token)
+- Zones: `GET /api/v1/zones`
+- Categories: `GET /api/v1/categories`
+- Professional profiles: see [Professional Profiles](#professional-profiles)
 
-Registration and login set a 15-minute `HttpOnly` cookie containing the signed JWT (`user_id` and `role`); the token is not returned in the response body. The browser retains the cookie across page reloads, so reload does not end the session; users must sign in again after the cookie expires or is cleared. Browser clients must send requests with credentials enabled. Before registration, login, or logout, call `GET /api/v1/auth/csrf`, keep the returned CSRF cookie, and send the returned token in the `X-CSRF-Token` header. The CSRF cookie is JavaScript-readable; the session cookie is not. CORS allows the configured `FRONTEND_ORIGIN` with credentials. Use HTTPS in production. For cross-site deployments, set `AUTH_COOKIE_SAME_SITE=none` and serve over HTTPS.
+Registration and login set a 15-minute `HttpOnly` cookie containing the signed JWT (`user_id` and `role`); the token is not returned in the response body. The browser retains the cookie across page reloads, so reload does not end the session; users must sign in again after the cookie expires or is cleared. Browser clients must send requests with credentials enabled. Before registration, login, logout, or any other request that changes data, call `GET /api/v1/auth/csrf`, keep the returned CSRF cookie, and send the returned token in the `X-CSRF-Token` header. The CSRF cookie is JavaScript-readable; the session cookie is not. CORS allows the configured `FRONTEND_ORIGIN` with credentials. Use HTTPS in production. For cross-site deployments, set `AUTH_COOKIE_SAME_SITE=none` and serve over HTTPS.
 
 Browser client example:
 
@@ -180,6 +212,37 @@ await fetch('http://localhost:3000/api/v1/auth/login', {
 ```
 
 Routes can be protected with `JwtAuthGuard` and `RolesGuard`, using the `@Roles(...)` decorator. Public registration rejects `ADMIN`; that role must be assigned through a controlled administrative process.
+
+### Professional Profiles
+
+| Endpoint | Access | Description |
+|---|---|---|
+| `PUT /api/v1/professionals/me/profile` | `PROFESSIONAL` | Create or update the profile |
+| `PUT /api/v1/professionals/me/avatar` | `PROFESSIONAL` | Upload or replace the profile photo |
+| `POST /api/v1/professionals/me/portfolio-photos` | `PROFESSIONAL` | Add a portfolio photo, 10 at most |
+| `DELETE /api/v1/professionals/me/portfolio-photos/:photoId` | `PROFESSIONAL` | Delete an own portfolio photo |
+| `GET /api/v1/professionals/:id` | Public | Details, verification level, plan, and portfolio |
+
+The `PROFESSIONAL` endpoints require the session cookie and the `X-CSRF-Token` header. Every field of the profile is required, and `categoryIds` replaces the current categories:
+
+```json
+{
+  "zoneId": 2,
+  "categoryIds": [1, 3],
+  "bio": "Certified electrician, same-day repairs.",
+  "experienceRange": "4-7"
+}
+```
+
+`experienceRange` accepts `0-1`, `1-3`, `4-7`, or `8+`. The profile must exist before uploading photos; otherwise the API answers `409`.
+
+Send images as `multipart/form-data` in the `file` field (JPG, PNG, or WebP, up to 5 MB). Portfolio photos also accept an optional `caption` of up to 150 characters. Do not set the `Content-Type` header by hand: the browser adds it.
+
+The public profile never includes email, phone, address, or strikes. Suspended profiles and inactive accounts answer `404`.
+
+Photos are rebuilt with `sharp` before they are stored (`ImageSanitizer` in `shared/application/ports/image-sanitizer.ts`). This removes their metadata, including the GPS location, and applies their rotation. Damaged images and images with more than 50 megapixels answer `400`. `sharp` installs a binary for each operating system, so run `npm install` on every machine instead of copying `node_modules`.
+
+Images are stored on disk and served under `/uploads/`. To move them to Supabase Storage, implement `FileStorage` (`shared/application/ports/file-storage.ts`) and change the provider in `StorageModule`.
 
 ### Health Response Contract
 

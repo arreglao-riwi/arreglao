@@ -1,11 +1,14 @@
+import { resolve } from 'node:path';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module.js';
+import { UPLOADS_ROUTE } from './shared/infrastructure/storage/local-file-storage.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.setGlobalPrefix('api/v1');
   app.use(cookieParser());
 
@@ -13,8 +16,14 @@ async function bootstrap() {
   app.enableCors({
     origin: config.getOrThrow<string>('FRONTEND_ORIGIN'),
     credentials: true,
-    methods: ['GET', 'POST', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+  });
+
+  app.useStaticAssets(resolve(config.getOrThrow<string>('UPLOADS_DIR')), {
+    prefix: UPLOADS_ROUTE,
+    index: false,
+    setHeaders: (response) => response.setHeader('X-Content-Type-Options', 'nosniff'),
   });
 
   const swaggerConfig = new DocumentBuilder()

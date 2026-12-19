@@ -29,7 +29,7 @@ export class AuthCookieService {
 
   clearCsrfToken(response: Response): void {
     response.clearCookie(CSRF_TOKEN_COOKIE, {
-      ...this.cookieOptions('/api/v1/auth'),
+      ...this.cookieOptions('/api/v1'),
       httpOnly: false,
     });
   }
@@ -38,7 +38,7 @@ export class AuthCookieService {
     const nonce = randomBytes(32).toString('base64url');
     const token = `${nonce}.${this.signCsrfNonce(nonce)}`;
     response.cookie(CSRF_TOKEN_COOKIE, token, {
-      ...this.cookieOptions('/api/v1/auth'),
+      ...this.cookieOptions('/api/v1'),
       httpOnly: false,
       maxAge: CSRF_TOKEN_MAX_AGE,
     });

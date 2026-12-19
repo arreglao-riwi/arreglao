@@ -4,6 +4,9 @@
 /build
 /src/generated/prisma
 
+# Files uploaded during local development
+/uploads
+
 # TypeScript build cache
 *.tsbuildinfo
 
