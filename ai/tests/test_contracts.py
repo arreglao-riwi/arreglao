@@ -110,5 +110,5 @@ def test_user_message_keeps_untrusted_input_as_json_data():
 
 
 def test_versions_are_declared():
-    assert PROMPT_VERSION == "1.0.0"
+    assert PROMPT_VERSION == "1.1.0"
     assert SCHEMA_VERSION == "1.0.0"

@@ -128,11 +128,39 @@ Input model: `ReviewInput` → `reviews` (`rating` 1–5, `comment`), `technicia
 - The backend must persist `prompt_version`, `schema_version`, `model`, and `request_id` with each result.
 - Do not silently change a schema in place. Add a new version and migrate the consumer.
 
+## HTTP transport (US-18 handoff)
+
+The FastAPI adapter in `src/arreglao_ai/api.py` exposes the routes the NestJS service-request module calls:
+
+| Method | Path | Input | Output |
+|---|---|---|---|
+| `GET` | `/health` | — | `{"status":"ok"}` |
+| `POST` | `/damage-classification` | `DamageInput` JSON | `SuccessEnvelope<DamageClassification>` or `ErrorEnvelope` |
+| `POST` | `/price-estimate` | `PriceInput` JSON | `SuccessEnvelope<PriceEstimate>` or `ErrorEnvelope` |
+
+The endpoints return HTTP 200 for any processed request, including `ok: false`. The backend branches on `ok`. Malformed JSON that FastAPI rejects before the handler can still return 422; the NestJS gateway treats any non-2xx as a transport failure and uses its own fallback.
+
+Run locally:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -e ".[server,dev]"
+$env:AI_BASE_URL = "https://api.openai.com/v1"
+$env:AI_API_KEY = "..."
+$env:AI_MODEL = "gpt-4.1-mini"
+.\.venv\Scripts\python.exe -m uvicorn arreglao_ai.api:app --host 127.0.0.1 --port 8000
+```
+
+The NestJS branch `feat/service-request-classification` calls `/damage-classification` and `/price-estimate`, sends `image_observations: []`, and maps only `air_conditioning`, `plumbing`, and `electrical` to database categories. The classifier keeps the other enum values for honest triage; the backend treats them as unsupported (`suggested_category_id = null`, no price estimate).
+
+No image analysis is performed in this service. The photo is stored by the backend as a separate request asset.
+
+> **Timeout note:** the NestJS gateway default is 2500 ms (`AI_TIMEOUT_MS`). A real model call can exceed that. Set `AI_TIMEOUT_MS` to a realistic value for the chosen model or use a low-latency model; if the gateway aborts first, it applies its own fallback.
+
 ## Integration options
 
-### Option A — Python sidecar (recommended for this prototype)
+### Option A — Python sidecar (implemented)
 
-The backend exposes an internal endpoint, the Python service validates input, calls the model, validates output, and returns the envelope. The backend stores the envelope and never sees raw model text.
+`src/arreglao_ai/api.py` wraps `AIService` with FastAPI. The Python service validates input, calls the model, validates output, and returns the envelope. The backend stores the envelope and never sees raw model text. Keep the service on localhost or a private network; the prototype does not add inter-service authentication.
 
 ### Option B — Port the contracts to TypeScript
 
@@ -147,3 +175,4 @@ Either way, the envelope and the three schemas are the contract. The backend doe
 - Output validation is mandatory. A model response that fails the schema is an error, not a text to “clean up” and trust.
 - Do not log full descriptions, review text, or model raw output in production. Log `request_id`, `feature`, `model`, versions, latency, and error code.
 - The fallbacks are safe defaults, not truth. Label them as pending human review.
+- The HTTP adapter is internal. Bind it to localhost or a private network; do not expose it publicly. The prototype does not implement inter-service authentication.
